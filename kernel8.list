@@ -1,0 +1,4078 @@
+
+kernel8.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000037000000 <__start>:
+    37000000:	140003e2 	b	37000f88 <_boot>
+	...
+    37000080:	14000000 	b	37000080 <__start+0x80>
+	...
+    37000100:	14000000 	b	37000100 <__start+0x100>
+	...
+    37000180:	14000000 	b	37000180 <__start+0x180>
+	...
+    37000200:	14000000 	b	37000200 <__start+0x200>
+	...
+    37000280:	14000000 	b	37000280 <__start+0x280>
+	...
+    37000300:	14000000 	b	37000300 <__start+0x300>
+	...
+    37000380:	14000000 	b	37000380 <__start+0x380>
+	...
+    37000400:	14000000 	b	37000400 <__start+0x400>
+	...
+    37000480:	14000000 	b	37000480 <__start+0x480>
+	...
+    37000500:	14000000 	b	37000500 <__start+0x500>
+	...
+    37000580:	14000000 	b	37000580 <__start+0x580>
+	...
+    37000600:	14000000 	b	37000600 <__start+0x600>
+	...
+    37000680:	14000000 	b	37000680 <__start+0x680>
+	...
+    37000700:	14000000 	b	37000700 <__start+0x700>
+	...
+    37000780:	14000000 	b	37000780 <__start+0x780>
+	...
+
+0000000037000800 <_freertos_vector_table>:
+    37000800:	14000480 	b	37001a00 <FreeRTOS_SWI_Handler>
+	...
+    37000880:	14000520 	b	37001d00 <FreeRTOS_IRQ_Handler>
+	...
+    37000900:	14000000 	b	37000900 <_freertos_vector_table+0x100>
+	...
+    37000980:	14000000 	b	37000980 <_freertos_vector_table+0x180>
+	...
+    37000a00:	14000400 	b	37001a00 <FreeRTOS_SWI_Handler>
+	...
+    37000a80:	140004a0 	b	37001d00 <FreeRTOS_IRQ_Handler>
+	...
+    37000b00:	14000000 	b	37000b00 <_freertos_vector_table+0x300>
+	...
+    37000b80:	14000000 	b	37000b80 <_freertos_vector_table+0x380>
+	...
+    37000c00:	14000000 	b	37000c00 <_freertos_vector_table+0x400>
+	...
+    37000c80:	14000000 	b	37000c80 <_freertos_vector_table+0x480>
+	...
+    37000d00:	14000000 	b	37000d00 <_freertos_vector_table+0x500>
+	...
+    37000d80:	14000000 	b	37000d80 <_freertos_vector_table+0x580>
+	...
+    37000e00:	14000000 	b	37000e00 <_freertos_vector_table+0x600>
+	...
+    37000e80:	14000000 	b	37000e80 <_freertos_vector_table+0x680>
+	...
+    37000f00:	14000000 	b	37000f00 <_freertos_vector_table+0x700>
+	...
+    37000f80:	14000000 	b	37000f80 <_freertos_vector_table+0x780>
+    37000f84:	00000000 	udf	#0
+
+0000000037000f88 <_boot>:
+    37000f88:	d53800a1 	mrs	x1, mpidr_el1
+    37000f8c:	92400421 	and	x1, x1, #0x3
+    37000f90:	f100003f 	cmp	x1, #0x0
+    37000f94:	54000461 	b.ne	37001020 <hang>  // b.any
+    37000f98:	580004c1 	ldr	x1, 37001030 <hang+0x10>
+    37000f9c:	d5384240 	mrs	x0, currentel
+    37000fa0:	d342fc00 	lsr	x0, x0, #2
+    37000fa4:	f1000c1f 	cmp	x0, #0x3
+    37000fa8:	540000c0 	b.eq	37000fc0 <start_el3>  // b.none
+    37000fac:	f100081f 	cmp	x0, #0x2
+    37000fb0:	54000160 	b.eq	37000fdc <start_el2>  // b.none
+    37000fb4:	f100041f 	cmp	x0, #0x1
+    37000fb8:	54000240 	b.eq	37001000 <start_el1>  // b.none
+    37000fbc:	14000019 	b	37001020 <hang>
+
+0000000037000fc0 <start_el3>:
+    37000fc0:	d280b622 	mov	x2, #0x5b1                 	// #1457
+    37000fc4:	d51e1102 	msr	scr_el3, x2
+    37000fc8:	d2807922 	mov	x2, #0x3c9                 	// #969
+    37000fcc:	d51e4002 	msr	spsr_el3, x2
+    37000fd0:	10000062 	adr	x2, 37000fdc <start_el2>
+    37000fd4:	d51e4022 	msr	elr_el3, x2
+    37000fd8:	d69f03e0 	eret
+
+0000000037000fdc <start_el2>:
+    37000fdc:	d51c4101 	msr	sp_el1, x1
+    37000fe0:	d2b00000 	mov	x0, #0x80000000            	// #2147483648
+    37000fe4:	b27f0000 	orr	x0, x0, #0x2
+    37000fe8:	d51c1100 	msr	hcr_el2, x0
+    37000fec:	d28078a2 	mov	x2, #0x3c5                 	// #965
+    37000ff0:	d51c4002 	msr	spsr_el2, x2
+    37000ff4:	10000062 	adr	x2, 37001000 <start_el1>
+    37000ff8:	d51c4022 	msr	elr_el2, x2
+    37000ffc:	d69f03e0 	eret
+
+0000000037001000 <start_el1>:
+    37001000:	9100003f 	mov	sp, x1
+    37001004:	580001a1 	ldr	x1, 37001038 <hang+0x18>
+    37001008:	18000102 	ldr	w2, 37001028 <hang+0x8>
+    3700100c:	34000082 	cbz	w2, 3700101c <start_el1+0x1c>
+    37001010:	f800843f 	str	xzr, [x1], #8
+    37001014:	51000442 	sub	w2, w2, #0x1
+    37001018:	35ffffa2 	cbnz	w2, 3700100c <start_el1+0xc>
+    3700101c:	9400017d 	bl	37001610 <main>
+
+0000000037001020 <hang>:
+    37001020:	d503207f 	wfi
+    37001024:	17ffffff 	b	37001020 <hang>
+    37001028:	00003ea0 	.word	0x00003ea0
+    3700102c:	00000000 	udf	#0
+    37001030:	37000f88 	.word	0x37000f88
+    37001034:	00000000 	.word	0x00000000
+    37001038:	37005f80 	.word	0x37005f80
+    3700103c:	00000000 	.word	0x00000000
+
+0000000037001040 <enable_cntv>:
+    37001040:	52800020 	mov	w0, #0x1                   	// #1
+    37001044:	d51be320 	msr	cntv_ctl_el0, x0
+    37001048:	d65f03c0 	ret
+    3700104c:	d503201f 	nop
+
+0000000037001050 <write_cntv_tval>:
+    37001050:	d51be300 	msr	cntv_tval_el0, x0
+    37001054:	d65f03c0 	ret
+    37001058:	d503201f 	nop
+    3700105c:	d503201f 	nop
+
+0000000037001060 <read_cntfrq>:
+    37001060:	d53be000 	mrs	x0, cntfrq_el0
+    37001064:	d65f03c0 	ret
+    37001068:	d503201f 	nop
+    3700106c:	d503201f 	nop
+
+0000000037001070 <init_timer>:
+    37001070:	d53be000 	mrs	x0, cntfrq_el0
+    37001074:	90000021 	adrp	x1, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001078:	913e0022 	add	x2, x1, #0xf80
+    3700107c:	b90f8020 	str	w0, [x1, #3968]
+    37001080:	b9000440 	str	w0, [x2, #4]
+    37001084:	d51be300 	msr	cntv_tval_el0, x0
+    37001088:	d65f03c0 	ret
+    3700108c:	d503201f 	nop
+
+0000000037001090 <timer_set_tick_rate_hz>:
+    37001090:	90000022 	adrp	x2, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001094:	913e0041 	add	x1, x2, #0xf80
+    37001098:	b9400421 	ldr	w1, [x1, #4]
+    3700109c:	1ac00820 	udiv	w0, w1, w0
+    370010a0:	b90f8040 	str	w0, [x2, #3968]
+    370010a4:	d51be300 	msr	cntv_tval_el0, x0
+    370010a8:	d65f03c0 	ret
+    370010ac:	d503201f 	nop
+
+00000000370010b0 <vConfigureTickInterrupt>:
+    370010b0:	d53be000 	mrs	x0, cntfrq_el0
+    370010b4:	90000021 	adrp	x1, 37005000 <ulCORE0_INT_SRC+0x448>
+    370010b8:	913e0022 	add	x2, x1, #0xf80
+    370010bc:	b9000440 	str	w0, [x2, #4]
+    370010c0:	d51be300 	msr	cntv_tval_el0, x0
+    370010c4:	5289ba62 	mov	w2, #0x4dd3                	// #19923
+    370010c8:	72a20c42 	movk	w2, #0x1062, lsl #16
+    370010cc:	9ba27c00 	umull	x0, w0, w2
+    370010d0:	d366fc00 	lsr	x0, x0, #38
+    370010d4:	b90f8020 	str	w0, [x1, #3968]
+    370010d8:	d51be300 	msr	cntv_tval_el0, x0
+    370010dc:	d2800801 	mov	x1, #0x40                  	// #64
+    370010e0:	f2a80001 	movk	x1, #0x4000, lsl #16
+    370010e4:	52800102 	mov	w2, #0x8                   	// #8
+    370010e8:	52800020 	mov	w0, #0x1                   	// #1
+    370010ec:	b9000022 	str	w2, [x1]
+    370010f0:	d51be320 	msr	cntv_ctl_el0, x0
+    370010f4:	d65f03c0 	ret
+    370010f8:	d503201f 	nop
+    370010fc:	d503201f 	nop
+
+0000000037001100 <vClearTickInterrupt>:
+    37001100:	90000020 	adrp	x0, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001104:	b94f8000 	ldr	w0, [x0, #3968]
+    37001108:	d51be300 	msr	cntv_tval_el0, x0
+    3700110c:	d65f03c0 	ret
+
+0000000037001110 <vApplicationIRQHandler>:
+    37001110:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37001114:	910003fd 	mov	x29, sp
+    37001118:	f9000bf3 	str	x19, [sp, #16]
+    3700111c:	2a0003f3 	mov	w19, w0
+    37001120:	371800b3 	tbnz	w19, #3, 37001134 <vApplicationIRQHandler+0x24>
+    37001124:	374000d3 	tbnz	w19, #8, 3700113c <vApplicationIRQHandler+0x2c>
+    37001128:	f9400bf3 	ldr	x19, [sp, #16]
+    3700112c:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001130:	d65f03c0 	ret
+    37001134:	940001e7 	bl	370018d0 <FreeRTOS_Tick_Handler>
+    37001138:	3647ff93 	tbz	w19, #8, 37001128 <vApplicationIRQHandler+0x18>
+    3700113c:	f9400bf3 	ldr	x19, [sp, #16]
+    37001140:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001144:	140000cb 	b	37001470 <irq_handler>
+	...
+
+0000000037001150 <uart_isr>:
+    37001150:	d28a0a80 	mov	x0, #0x5054                	// #20564
+    37001154:	f2a7e420 	movk	x0, #0x3f21, lsl #16
+    37001158:	b9400001 	ldr	w1, [x0]
+    3700115c:	37000041 	tbnz	w1, #0, 37001164 <uart_isr+0x14>
+    37001160:	d65f03c0 	ret
+    37001164:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37001168:	d2800003 	mov	x3, #0x0                   	// #0
+    3700116c:	d2800002 	mov	x2, #0x0                   	// #0
+    37001170:	910003fd 	mov	x29, sp
+    37001174:	90000021 	adrp	x1, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001178:	f947c824 	ldr	x4, [x1, #3984]
+    3700117c:	91007fe1 	add	x1, sp, #0x1f
+    37001180:	b85ec000 	ldur	w0, [x0, #-20]
+    37001184:	39007fe0 	strb	w0, [sp, #31]
+    37001188:	f9400480 	ldr	x0, [x4, #8]
+    3700118c:	94000a89 	bl	37003bb0 <xQueueGenericSendFromISR>
+    37001190:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001194:	d65f03c0 	ret
+    37001198:	d503201f 	nop
+    3700119c:	d503201f 	nop
+
+00000000370011a0 <uart_putchar>:
+    370011a0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370011a4:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+    370011a8:	910003fd 	mov	x29, sp
+    370011ac:	a90153f3 	stp	x19, x20, [sp, #16]
+    370011b0:	90000033 	adrp	x19, 37005000 <ulCORE0_INT_SRC+0x448>
+    370011b4:	f947ca62 	ldr	x2, [x19, #3984]
+    370011b8:	12001c14 	and	w20, w0, #0xff
+    370011bc:	f9400040 	ldr	x0, [x2]
+    370011c0:	94000b24 	bl	37003e50 <xQueueSemaphoreTake>
+    370011c4:	d28a0a81 	mov	x1, #0x5054                	// #20564
+    370011c8:	f2a7e421 	movk	x1, #0x3f21, lsl #16
+    370011cc:	d503201f 	nop
+    370011d0:	b9400020 	ldr	w0, [x1]
+    370011d4:	362fffe0 	tbz	w0, #5, 370011d0 <uart_putchar+0x30>
+    370011d8:	f947ca60 	ldr	x0, [x19, #3984]
+    370011dc:	d2800003 	mov	x3, #0x0                   	// #0
+    370011e0:	d2800002 	mov	x2, #0x0                   	// #0
+    370011e4:	f9400000 	ldr	x0, [x0]
+    370011e8:	b81ec034 	stur	w20, [x1, #-20]
+    370011ec:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370011f0:	d2800001 	mov	x1, #0x0                   	// #0
+    370011f4:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370011f8:	140009da 	b	37003960 <xQueueGenericSend>
+    370011fc:	d503201f 	nop
+
+0000000037001200 <uart_putchar_isr>:
+    37001200:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37001204:	d2800001 	mov	x1, #0x0                   	// #0
+    37001208:	d2800002 	mov	x2, #0x0                   	// #0
+    3700120c:	910003fd 	mov	x29, sp
+    37001210:	a90153f3 	stp	x19, x20, [sp, #16]
+    37001214:	90000033 	adrp	x19, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001218:	f947ca63 	ldr	x3, [x19, #3984]
+    3700121c:	12001c14 	and	w20, w0, #0xff
+    37001220:	f9400060 	ldr	x0, [x3]
+    37001224:	94000bdf 	bl	370041a0 <xQueueReceiveFromISR>
+    37001228:	d28a0a81 	mov	x1, #0x5054                	// #20564
+    3700122c:	f2a7e421 	movk	x1, #0x3f21, lsl #16
+    37001230:	b9400020 	ldr	w0, [x1]
+    37001234:	362fffe0 	tbz	w0, #5, 37001230 <uart_putchar_isr+0x30>
+    37001238:	f947ca60 	ldr	x0, [x19, #3984]
+    3700123c:	f9400000 	ldr	x0, [x0]
+    37001240:	b81ec034 	stur	w20, [x1, #-20]
+    37001244:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37001248:	d2800001 	mov	x1, #0x0                   	// #0
+    3700124c:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001250:	14000a80 	b	37003c50 <xQueueGiveFromISR>
+    37001254:	d503201f 	nop
+    37001258:	d503201f 	nop
+    3700125c:	d503201f 	nop
+
+0000000037001260 <uart_puts>:
+    37001260:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37001264:	910003fd 	mov	x29, sp
+    37001268:	f9000bf3 	str	x19, [sp, #16]
+    3700126c:	aa0003f3 	mov	x19, x0
+    37001270:	39400000 	ldrb	w0, [x0]
+    37001274:	340000c0 	cbz	w0, 3700128c <uart_puts+0x2c>
+    37001278:	91000673 	add	x19, x19, #0x1
+    3700127c:	d503201f 	nop
+    37001280:	97ffffc8 	bl	370011a0 <uart_putchar>
+    37001284:	38401660 	ldrb	w0, [x19], #1
+    37001288:	35ffffc0 	cbnz	w0, 37001280 <uart_puts+0x20>
+    3700128c:	f9400bf3 	ldr	x19, [sp, #16]
+    37001290:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001294:	d65f03c0 	ret
+    37001298:	d503201f 	nop
+    3700129c:	d503201f 	nop
+
+00000000370012a0 <uart_puthex>:
+    370012a0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370012a4:	910003fd 	mov	x29, sp
+    370012a8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370012ac:	aa0003f4 	mov	x20, x0
+    370012b0:	52800793 	mov	w19, #0x3c                  	// #60
+    370012b4:	f90013f5 	str	x21, [sp, #32]
+    370012b8:	f0000015 	adrp	x21, 37004000 <xQueueSemaphoreTake+0x1b0>
+    370012bc:	912c82b5 	add	x21, x21, #0xb20
+    370012c0:	9ad32681 	lsr	x1, x20, x19
+    370012c4:	92400c21 	and	x1, x1, #0xf
+    370012c8:	51001273 	sub	w19, w19, #0x4
+    370012cc:	38616aa0 	ldrb	w0, [x21, x1]
+    370012d0:	97ffffb4 	bl	370011a0 <uart_putchar>
+    370012d4:	3100127f 	cmn	w19, #0x4
+    370012d8:	54ffff41 	b.ne	370012c0 <uart_puthex+0x20>  // b.any
+    370012dc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370012e0:	f94013f5 	ldr	x21, [sp, #32]
+    370012e4:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370012e8:	d65f03c0 	ret
+    370012ec:	d503201f 	nop
+
+00000000370012f0 <uart_read_bytes>:
+    370012f0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370012f4:	910003fd 	mov	x29, sp
+    370012f8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370012fc:	90000034 	adrp	x20, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001300:	f947ca82 	ldr	x2, [x20, #3984]
+    37001304:	aa0003f3 	mov	x19, x0
+    37001308:	a9025bf5 	stp	x21, x22, [sp, #32]
+    3700130c:	2a0103f6 	mov	w22, w1
+    37001310:	f9400440 	ldr	x0, [x2, #8]
+    37001314:	94000be7 	bl	370042b0 <uxQueueMessagesWaiting>
+    37001318:	6b0002df 	cmp	w22, w0
+    3700131c:	1a8082d6 	csel	w22, w22, w0, hi	// hi = pmore
+    37001320:	34000156 	cbz	w22, 37001348 <uart_read_bytes+0x58>
+    37001324:	8b364275 	add	x21, x19, w22, uxtw
+    37001328:	f947ca80 	ldr	x0, [x20, #3984]
+    3700132c:	aa1303e1 	mov	x1, x19
+    37001330:	92800002 	mov	x2, #0xffffffffffffffff    	// #-1
+    37001334:	91000673 	add	x19, x19, #0x1
+    37001338:	f9400400 	ldr	x0, [x0, #8]
+    3700133c:	94000a69 	bl	37003ce0 <xQueueReceive>
+    37001340:	eb15027f 	cmp	x19, x21
+    37001344:	54ffff21 	b.ne	37001328 <uart_read_bytes+0x38>  // b.any
+    37001348:	a94153f3 	ldp	x19, x20, [sp, #16]
+    3700134c:	2a1603e0 	mov	w0, w22
+    37001350:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37001354:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37001358:	d65f03c0 	ret
+    3700135c:	d503201f 	nop
+
+0000000037001360 <uart_init>:
+    37001360:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37001364:	d2800082 	mov	x2, #0x4                   	// #4
+    37001368:	f2a7e402 	movk	x2, #0x3f20, lsl #16
+    3700136c:	910003fd 	mov	x29, sp
+    37001370:	b9400041 	ldr	w1, [x2]
+    37001374:	52840003 	mov	w3, #0x2000                	// #8192
+    37001378:	72a00023 	movk	w3, #0x1, lsl #16
+    3700137c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37001380:	120e6421 	and	w1, w1, #0xfffc0fff
+    37001384:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37001388:	2a030021 	orr	w1, w1, w3
+    3700138c:	528012c0 	mov	w0, #0x96                  	// #150
+    37001390:	b9000041 	str	w1, [x2]
+    37001394:	d503201f 	nop
+    37001398:	d503201f 	nop
+    3700139c:	71000400 	subs	w0, w0, #0x1
+    370013a0:	54ffffc1 	b.ne	37001398 <uart_init+0x38>  // b.any
+    370013a4:	d2801301 	mov	x1, #0x98                  	// #152
+    370013a8:	f2a7e401 	movk	x1, #0x3f20, lsl #16
+    370013ac:	52980002 	mov	w2, #0xc000                	// #49152
+    370013b0:	528012c0 	mov	w0, #0x96                  	// #150
+    370013b4:	b9000022 	str	w2, [x1]
+    370013b8:	d503201f 	nop
+    370013bc:	71000400 	subs	w0, w0, #0x1
+    370013c0:	54ffffc1 	b.ne	370013b8 <uart_init+0x58>  // b.any
+    370013c4:	d2801300 	mov	x0, #0x98                  	// #152
+    370013c8:	f2a7e400 	movk	x0, #0x3f20, lsl #16
+    370013cc:	d28a0d13 	mov	x19, #0x5068                	// #20584
+    370013d0:	f2a7e433 	movk	x19, #0x3f21, lsl #16
+    370013d4:	b900001f 	str	wzr, [x0]
+    370013d8:	528021c2 	mov	w2, #0x10e                 	// #270
+    370013dc:	b9000262 	str	w2, [x19]
+    370013e0:	52800061 	mov	w1, #0x3                   	// #3
+    370013e4:	b81e0261 	stur	w1, [x19, #-32]
+    370013e8:	d2800200 	mov	x0, #0x10                  	// #16
+    370013ec:	90000035 	adrp	x21, 37005000 <ulCORE0_INT_SRC+0x448>
+    370013f0:	913e42b6 	add	x22, x21, #0xf90
+    370013f4:	94000d97 	bl	37004a50 <pvPortMalloc>
+    370013f8:	aa0003f4 	mov	x20, x0
+    370013fc:	52800020 	mov	w0, #0x1                   	// #1
+    37001400:	f907cab4 	str	x20, [x21, #3984]
+    37001404:	940009c3 	bl	37003b10 <xQueueCreateMutex>
+    37001408:	f9000280 	str	x0, [x20]
+    3700140c:	52800002 	mov	w2, #0x0                   	// #0
+    37001410:	f947cab4 	ldr	x20, [x21, #3984]
+    37001414:	d2800021 	mov	x1, #0x1                   	// #1
+    37001418:	d2800200 	mov	x0, #0x10                  	// #16
+    3700141c:	9400090d 	bl	37003850 <xQueueGenericCreate>
+    37001420:	528000c2 	mov	w2, #0x6                   	// #6
+    37001424:	d2964201 	mov	x1, #0xb210                	// #45584
+    37001428:	f2a7e001 	movk	x1, #0x3f00, lsl #16
+    3700142c:	f9000680 	str	x0, [x20, #8]
+    37001430:	52800020 	mov	w0, #0x1                   	// #1
+    37001434:	b819c260 	stur	w0, [x19, #-100]
+    37001438:	b81e0262 	stur	w2, [x19, #-32]
+    3700143c:	52a40002 	mov	w2, #0x20000000            	// #536870912
+    37001440:	b81dc260 	stur	w0, [x19, #-36]
+    37001444:	90000000 	adrp	x0, 37001000 <start_el1>
+    37001448:	91054000 	add	x0, x0, #0x150
+    3700144c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37001450:	b9000022 	str	w2, [x1]
+    37001454:	f9007ec0 	str	x0, [x22, #248]
+    37001458:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700145c:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37001460:	d65f03c0 	ret
+    37001464:	d503201f 	nop
+    37001468:	d503201f 	nop
+    3700146c:	d503201f 	nop
+
+0000000037001470 <irq_handler>:
+    37001470:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    37001474:	d2964000 	mov	x0, #0xb200                	// #45568
+    37001478:	f2a7e000 	movk	x0, #0x3f00, lsl #16
+    3700147c:	910003fd 	mov	x29, sp
+    37001480:	a90363f7 	stp	x23, x24, [sp, #48]
+    37001484:	b9400017 	ldr	w23, [x0]
+    37001488:	374000b7 	tbnz	w23, #8, 3700149c <irq_handler+0x2c>
+    3700148c:	37480337 	tbnz	w23, #9, 370014f0 <irq_handler+0x80>
+    37001490:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37001494:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37001498:	d65f03c0 	ret
+    3700149c:	a90153f3 	stp	x19, x20, [sp, #16]
+    370014a0:	b9400414 	ldr	w20, [x0, #4]
+    370014a4:	340005b4 	cbz	w20, 37001558 <irq_handler+0xe8>
+    370014a8:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370014ac:	90000035 	adrp	x21, 37005000 <ulCORE0_INT_SRC+0x448>
+    370014b0:	913e42b5 	add	x21, x21, #0xf90
+    370014b4:	910042b5 	add	x21, x21, #0x10
+    370014b8:	528003f6 	mov	w22, #0x1f                  	// #31
+    370014bc:	d2800038 	mov	x24, #0x1                   	// #1
+    370014c0:	5ac01280 	clz	w0, w20
+    370014c4:	4b0002c1 	sub	w1, w22, w0
+    370014c8:	4b0002d3 	sub	w19, w22, w0
+    370014cc:	f8617aa0 	ldr	x0, [x21, x1, lsl #3]
+    370014d0:	b4000040 	cbz	x0, 370014d8 <irq_handler+0x68>
+    370014d4:	d63f0000 	blr	x0
+    370014d8:	9ad32300 	lsl	x0, x24, x19
+    370014dc:	6a200294 	bics	w20, w20, w0
+    370014e0:	54ffff01 	b.ne	370014c0 <irq_handler+0x50>  // b.any
+    370014e4:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370014e8:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    370014ec:	364ffd37 	tbz	w23, #9, 37001490 <irq_handler+0x20>
+    370014f0:	d2964100 	mov	x0, #0xb208                	// #45576
+    370014f4:	f2a7e000 	movk	x0, #0x3f00, lsl #16
+    370014f8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370014fc:	b9400014 	ldr	w20, [x0]
+    37001500:	34000314 	cbz	w20, 37001560 <irq_handler+0xf0>
+    37001504:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37001508:	90000035 	adrp	x21, 37005000 <ulCORE0_INT_SRC+0x448>
+    3700150c:	913e42b5 	add	x21, x21, #0xf90
+    37001510:	910042b5 	add	x21, x21, #0x10
+    37001514:	528003f8 	mov	w24, #0x1f                  	// #31
+    37001518:	528007f7 	mov	w23, #0x3f                  	// #63
+    3700151c:	d2800036 	mov	x22, #0x1                   	// #1
+    37001520:	5ac01280 	clz	w0, w20
+    37001524:	4b0002e1 	sub	w1, w23, w0
+    37001528:	4b000313 	sub	w19, w24, w0
+    3700152c:	f8617aa0 	ldr	x0, [x21, x1, lsl #3]
+    37001530:	b4000040 	cbz	x0, 37001538 <irq_handler+0xc8>
+    37001534:	d63f0000 	blr	x0
+    37001538:	9ad322c0 	lsl	x0, x22, x19
+    3700153c:	6a200294 	bics	w20, w20, w0
+    37001540:	54ffff01 	b.ne	37001520 <irq_handler+0xb0>  // b.any
+    37001544:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37001548:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700154c:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37001550:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37001554:	d65f03c0 	ret
+    37001558:	a94153f3 	ldp	x19, x20, [sp, #16]
+    3700155c:	17ffffcc 	b	3700148c <irq_handler+0x1c>
+    37001560:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37001564:	17ffffcb 	b	37001490 <irq_handler+0x20>
+	...
+
+0000000037001570 <TaskA>:
+    37001570:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    37001574:	f0000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37001578:	912ce000 	add	x0, x0, #0xb38
+    3700157c:	910003fd 	mov	x29, sp
+    37001580:	97ffff38 	bl	37001260 <uart_puts>
+    37001584:	d503201f 	nop
+    37001588:	940003da 	bl	370024f0 <xTaskGetTickCount>
+    3700158c:	97ffff45 	bl	370012a0 <uart_puthex>
+    37001590:	52800140 	mov	w0, #0xa                   	// #10
+    37001594:	97ffff03 	bl	370011a0 <uart_putchar>
+    37001598:	d2803e80 	mov	x0, #0x1f4                 	// #500
+    3700159c:	940004cd 	bl	370028d0 <vTaskDelay>
+    370015a0:	17fffffa 	b	37001588 <TaskA+0x18>
+    370015a4:	d503201f 	nop
+    370015a8:	d503201f 	nop
+    370015ac:	d503201f 	nop
+
+00000000370015b0 <interval_func>:
+    370015b0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370015b4:	52800021 	mov	w1, #0x1                   	// #1
+    370015b8:	910003fd 	mov	x29, sp
+    370015bc:	f9000bf3 	str	x19, [sp, #16]
+    370015c0:	9100a3f3 	add	x19, sp, #0x28
+    370015c4:	aa1303e0 	mov	x0, x19
+    370015c8:	97ffff4a 	bl	370012f0 <uart_read_bytes>
+    370015cc:	35000080 	cbnz	w0, 370015dc <interval_func+0x2c>
+    370015d0:	f9400bf3 	ldr	x19, [sp, #16]
+    370015d4:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370015d8:	d65f03c0 	ret
+    370015dc:	aa1303e0 	mov	x0, x19
+    370015e0:	97ffff20 	bl	37001260 <uart_puts>
+    370015e4:	f9400bf3 	ldr	x19, [sp, #16]
+    370015e8:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370015ec:	d65f03c0 	ret
+
+00000000370015f0 <vApplicationIdleHook>:
+    370015f0:	d65f03c0 	ret
+    370015f4:	d503201f 	nop
+    370015f8:	d503201f 	nop
+    370015fc:	d503201f 	nop
+
+0000000037001600 <vApplicationTickHook>:
+    37001600:	d65f03c0 	ret
+	...
+
+0000000037001610 <main>:
+    37001610:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37001614:	910003fd 	mov	x29, sp
+    37001618:	97ffff52 	bl	37001360 <uart_init>
+    3700161c:	f0000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37001620:	912d2000 	add	x0, x0, #0xb48
+    37001624:	97ffff0f 	bl	37001260 <uart_puts>
+    37001628:	f0000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    3700162c:	912de000 	add	x0, x0, #0xb78
+    37001630:	97ffff0c 	bl	37001260 <uart_puts>
+    37001634:	9100a3e5 	add	x5, sp, #0x28
+    37001638:	d2800004 	mov	x4, #0x0                   	// #0
+    3700163c:	d2800003 	mov	x3, #0x0                   	// #0
+    37001640:	52804002 	mov	w2, #0x200                 	// #512
+    37001644:	f0000001 	adrp	x1, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37001648:	90000000 	adrp	x0, 37001000 <start_el1>
+    3700164c:	912e2021 	add	x1, x1, #0xb88
+    37001650:	9115c000 	add	x0, x0, #0x570
+    37001654:	940002ef 	bl	37002210 <xTaskCreate>
+    37001658:	d2800141 	mov	x1, #0xa                   	// #10
+    3700165c:	90000004 	adrp	x4, 37001000 <start_el1>
+    37001660:	f0000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37001664:	9116c084 	add	x4, x4, #0x5b0
+    37001668:	912e4000 	add	x0, x0, #0xb90
+    3700166c:	d2800003 	mov	x3, #0x0                   	// #0
+    37001670:	d2800022 	mov	x2, #0x1                   	// #1
+    37001674:	94000b93 	bl	370044c0 <xTimerCreate>
+    37001678:	b0000021 	adrp	x1, 37006000 <g_vector_table+0x60>
+    3700167c:	f900d020 	str	x0, [x1, #416]
+    37001680:	b4000160 	cbz	x0, 370016ac <main+0x9c>
+    37001684:	f9000bf3 	str	x19, [sp, #16]
+    37001688:	aa0003f3 	mov	x19, x0
+    3700168c:	94000399 	bl	370024f0 <xTaskGetTickCount>
+    37001690:	aa0003e2 	mov	x2, x0
+    37001694:	d2800004 	mov	x4, #0x0                   	// #0
+    37001698:	aa1303e0 	mov	x0, x19
+    3700169c:	d2800003 	mov	x3, #0x0                   	// #0
+    370016a0:	d2800021 	mov	x1, #0x1                   	// #1
+    370016a4:	94000ba3 	bl	37004530 <xTimerGenericCommand>
+    370016a8:	f9400bf3 	ldr	x19, [sp, #16]
+    370016ac:	94000361 	bl	37002430 <vTaskStartScheduler>
+    370016b0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370016b4:	d65f03c0 	ret
+	...
+
+00000000370016c0 <pxPortInitialiseStack>:
+    370016c0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370016c4:	aa0003e3 	mov	x3, x0
+    370016c8:	5282c2c4 	mov	w4, #0x1616                	// #5654
+    370016cc:	910003fd 	mov	x29, sp
+    370016d0:	33103c84 	bfi	w4, w4, #16, #16
+    370016d4:	5283232a 	mov	w10, #0x1919                	// #6425
+    370016d8:	f9000bf3 	str	x19, [sp, #16]
+    370016dc:	33103d4a 	bfi	w10, w10, #16, #16
+    370016e0:	52812120 	mov	w0, #0x909                 	// #2313
+    370016e4:	52826269 	mov	w9, #0x1313                	// #4883
+    370016e8:	52824248 	mov	w8, #0x1212                	// #4626
+    370016ec:	5282a2a7 	mov	w7, #0x1515                	// #5397
+    370016f0:	52828286 	mov	w6, #0x1414                	// #5140
+    370016f4:	5282e2e5 	mov	w5, #0x1717                	// #5911
+    370016f8:	5284242c 	mov	w12, #0x2121                	// #8481
+    370016fc:	292e1064 	stp	w4, w4, [x3, #-144]
+    37001700:	b205c7e4 	mov	x4, #0x1818181818181818    	// #1736164148113840152
+    37001704:	d140206d 	sub	x13, x3, #0x8, lsl #12
+    37001708:	33103c00 	bfi	w0, w0, #16, #16
+    3700170c:	33103d29 	bfi	w9, w9, #16, #16
+    37001710:	33103d08 	bfi	w8, w8, #16, #16
+    37001714:	33103ce7 	bfi	w7, w7, #16, #16
+    37001718:	33103cc6 	bfi	w6, w6, #16, #16
+    3700171c:	33103ca5 	bfi	w5, w5, #16, #16
+    37001720:	33103d8c 	bfi	w12, w12, #16, #16
+    37001724:	5280a0ab 	mov	w11, #0x505                 	// #1285
+    37001728:	f8160064 	stur	x4, [x3, #-160]
+    3700172c:	b203c3e4 	mov	x4, #0x2020202020202020    	// #2314885530818453536
+    37001730:	292d286a 	stp	w10, w10, [x3, #-152]
+    37001734:	b204c3ea 	mov	x10, #0x1010101010101010    	// #1157442765409226768
+    37001738:	33103d6b 	bfi	w11, w11, #16, #16
+    3700173c:	b206c3fe 	mov	x30, #0x404040404040404     	// #289360691352306692
+    37001740:	b207c7ee 	mov	x14, #0x606060606060606     	// #434041037028460038
+    37001744:	b205c3ef 	mov	x15, #0x808080808080808     	// #578721382704613384
+    37001748:	b200cbf3 	mov	x19, #0x707070707070707     	// #506381209866536711
+    3700174c:	f8150064 	stur	x4, [x3, #-176]
+    37001750:	52846464 	mov	w4, #0x2323                	// #8995
+    37001754:	292b306c 	stp	w12, w12, [x3, #-168]
+    37001758:	b200e3ec 	mov	x12, #0x1111111111111111    	// #1229782938247303441
+    3700175c:	292f1465 	stp	w5, w5, [x3, #-136]
+    37001760:	5284a4a5 	mov	w5, #0x2525                	// #9509
+    37001764:	29301866 	stp	w6, w6, [x3, #-128]
+    37001768:	52848486 	mov	w6, #0x2424                	// #9252
+    3700176c:	29311c67 	stp	w7, w7, [x3, #-120]
+    37001770:	5284e4e7 	mov	w7, #0x2727                	// #10023
+    37001774:	29322068 	stp	w8, w8, [x3, #-112]
+    37001778:	5284c4c8 	mov	w8, #0x2626                	// #9766
+    3700177c:	29332469 	stp	w9, w9, [x3, #-104]
+    37001780:	52852529 	mov	w9, #0x2929                	// #10537
+    37001784:	a93a306a 	stp	x10, x12, [x3, #-96]
+    37001788:	5285050a 	mov	w10, #0x2828                	// #10280
+    3700178c:	f81b006f 	stur	x15, [x3, #-80]
+    37001790:	33103ca5 	bfi	w5, w5, #16, #16
+    37001794:	29370060 	stp	w0, w0, [x3, #-72]
+    37001798:	d1048060 	sub	x0, x3, #0x120
+    3700179c:	a93c4c6e 	stp	x14, x19, [x3, #-64]
+    370017a0:	33103cc6 	bfi	w6, w6, #16, #16
+    370017a4:	33103ce7 	bfi	w7, w7, #16, #16
+    370017a8:	f81d007e 	stur	x30, [x3, #-48]
+    370017ac:	33103d08 	bfi	w8, w8, #16, #16
+    370017b0:	b81d806b 	stur	w11, [x3, #-40]
+    370017b4:	33103d29 	bfi	w9, w9, #16, #16
+    370017b8:	33103d4a 	bfi	w10, w10, #16, #16
+    370017bc:	33103c84 	bfi	w4, w4, #16, #16
+    370017c0:	b200c3f0 	mov	x16, #0x101010101010101     	// #72340172838076673
+    370017c4:	b200c7f1 	mov	x17, #0x303030303030303     	// #217020518514230019
+    370017c8:	b207c3f2 	mov	x18, #0x202020202020202     	// #144680345676153346
+    370017cc:	b203e3ef 	mov	x15, #0x2222222222222222    	// #2459565876494606882
+    370017d0:	b81dc06b 	stur	w11, [x3, #-36]
+    370017d4:	d280008e 	mov	x14, #0x4                   	// #4
+    370017d8:	f9400bf3 	ldr	x19, [sp, #16]
+    370017dc:	a9307c7f 	stp	xzr, xzr, [x3, #-256]
+    370017e0:	2922286a 	stp	w10, w10, [x3, #-240]
+    370017e4:	29232469 	stp	w9, w9, [x3, #-232]
+    370017e8:	29242068 	stp	w8, w8, [x3, #-224]
+    370017ec:	29251c67 	stp	w7, w7, [x3, #-216]
+    370017f0:	29261866 	stp	w6, w6, [x3, #-208]
+    370017f4:	29271465 	stp	w5, w5, [x3, #-200]
+    370017f8:	f814006f 	stur	x15, [x3, #-192]
+    370017fc:	29291064 	stp	w4, w4, [x3, #-184]
+    37001800:	a93e4472 	stp	x18, x17, [x3, #-32]
+    37001804:	a93f4062 	stp	x2, x16, [x3, #-16]
+    37001808:	f93f79a1 	str	x1, [x13, #32496]
+    3700180c:	f93f7dae 	str	x14, [x13, #32504]
+    37001810:	a9007c1f 	stp	xzr, xzr, [x0]
+    37001814:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37001818:	d65f03c0 	ret
+    3700181c:	d503201f 	nop
+
+0000000037001820 <xPortStartScheduler>:
+    37001820:	d5384240 	mrs	x0, currentel
+    37001824:	121e0400 	and	w0, w0, #0xc
+    37001828:	7100101f 	cmp	w0, #0x4
+    3700182c:	54000060 	b.eq	37001838 <xPortStartScheduler+0x18>  // b.none
+    37001830:	d2800000 	mov	x0, #0x0                   	// #0
+    37001834:	d65f03c0 	ret
+    37001838:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    3700183c:	910003fd 	mov	x29, sp
+    37001840:	d50342df 	msr	daifset, #0x2
+    37001844:	d5033f9f 	dsb	sy
+    37001848:	d5033fdf 	isb
+    3700184c:	97fffe19 	bl	370010b0 <vConfigureTickInterrupt>
+    37001850:	940000ec 	bl	37001c00 <vPortRestoreTaskContext>
+    37001854:	d2800000 	mov	x0, #0x0                   	// #0
+    37001858:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    3700185c:	d65f03c0 	ret
+
+0000000037001860 <vPortEndScheduler>:
+    37001860:	d65f03c0 	ret
+    37001864:	d503201f 	nop
+    37001868:	d503201f 	nop
+    3700186c:	d503201f 	nop
+
+0000000037001870 <vPortEnterCritical>:
+    37001870:	d50342df 	msr	daifset, #0x2
+    37001874:	d5033f9f 	dsb	sy
+    37001878:	d5033fdf 	isb
+    3700187c:	90000020 	adrp	x0, 37005000 <ulCORE0_INT_SRC+0x448>
+    37001880:	f947b801 	ldr	x1, [x0, #3952]
+    37001884:	91000421 	add	x1, x1, #0x1
+    37001888:	f907b801 	str	x1, [x0, #3952]
+    3700188c:	f947b800 	ldr	x0, [x0, #3952]
+    37001890:	d65f03c0 	ret
+    37001894:	d503201f 	nop
+    37001898:	d503201f 	nop
+    3700189c:	d503201f 	nop
+
+00000000370018a0 <vPortExitCritical>:
+    370018a0:	90000020 	adrp	x0, 37005000 <ulCORE0_INT_SRC+0x448>
+    370018a4:	f947b801 	ldr	x1, [x0, #3952]
+    370018a8:	b4000121 	cbz	x1, 370018cc <vPortExitCritical+0x2c>
+    370018ac:	f947b801 	ldr	x1, [x0, #3952]
+    370018b0:	d1000421 	sub	x1, x1, #0x1
+    370018b4:	f907b801 	str	x1, [x0, #3952]
+    370018b8:	f947b800 	ldr	x0, [x0, #3952]
+    370018bc:	b5000080 	cbnz	x0, 370018cc <vPortExitCritical+0x2c>
+    370018c0:	d50342ff 	msr	daifclr, #0x2
+    370018c4:	d5033f9f 	dsb	sy
+    370018c8:	d5033fdf 	isb
+    370018cc:	d65f03c0 	ret
+
+00000000370018d0 <FreeRTOS_Tick_Handler>:
+    370018d0:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    370018d4:	910003fd 	mov	x29, sp
+    370018d8:	97fffe0a 	bl	37001100 <vClearTickInterrupt>
+    370018dc:	d50342ff 	msr	daifclr, #0x2
+    370018e0:	d5033f9f 	dsb	sy
+    370018e4:	d5033fdf 	isb
+    370018e8:	9400031e 	bl	37002560 <xTaskIncrementTick>
+    370018ec:	b4000080 	cbz	x0, 370018fc <FreeRTOS_Tick_Handler+0x2c>
+    370018f0:	b0000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    370018f4:	d2800021 	mov	x1, #0x1                   	// #1
+    370018f8:	f900d801 	str	x1, [x0, #432]
+    370018fc:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    37001900:	d65f03c0 	ret
+    37001904:	d503201f 	nop
+    37001908:	d503201f 	nop
+    3700190c:	d503201f 	nop
+
+0000000037001910 <memcpy>:
+    37001910:	b40000e2 	cbz	x2, 3700192c <memcpy+0x1c>
+    37001914:	d2800003 	mov	x3, #0x0                   	// #0
+    37001918:	38636824 	ldrb	w4, [x1, x3]
+    3700191c:	38236804 	strb	w4, [x0, x3]
+    37001920:	91000463 	add	x3, x3, #0x1
+    37001924:	eb02007f 	cmp	x3, x2
+    37001928:	54ffff81 	b.ne	37001918 <memcpy+0x8>  // b.any
+    3700192c:	d65f03c0 	ret
+	...
+
+0000000037001a00 <FreeRTOS_SWI_Handler>:
+    37001a00:	d50040bf 	msr	spsel, #0x0
+    37001a04:	a9bf07e0 	stp	x0, x1, [sp, #-16]!
+    37001a08:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001a0c:	a9bf17e4 	stp	x4, x5, [sp, #-16]!
+    37001a10:	a9bf1fe6 	stp	x6, x7, [sp, #-16]!
+    37001a14:	a9bf27e8 	stp	x8, x9, [sp, #-16]!
+    37001a18:	a9bf2fea 	stp	x10, x11, [sp, #-16]!
+    37001a1c:	a9bf37ec 	stp	x12, x13, [sp, #-16]!
+    37001a20:	a9bf3fee 	stp	x14, x15, [sp, #-16]!
+    37001a24:	a9bf47f0 	stp	x16, x17, [sp, #-16]!
+    37001a28:	a9bf4ff2 	stp	x18, x19, [sp, #-16]!
+    37001a2c:	a9bf57f4 	stp	x20, x21, [sp, #-16]!
+    37001a30:	a9bf5ff6 	stp	x22, x23, [sp, #-16]!
+    37001a34:	a9bf67f8 	stp	x24, x25, [sp, #-16]!
+    37001a38:	a9bf6ffa 	stp	x26, x27, [sp, #-16]!
+    37001a3c:	a9bf77fc 	stp	x28, x29, [sp, #-16]!
+    37001a40:	a9bf7ffe 	stp	x30, xzr, [sp, #-16]!
+    37001a44:	d5384003 	mrs	x3, spsr_el1
+    37001a48:	d5384022 	mrs	x2, elr_el1
+    37001a4c:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001a50:	58002dc0 	ldr	x0, 37002008 <ullCriticalNestingConst>
+    37001a54:	f9400003 	ldr	x3, [x0]
+    37001a58:	58002dc0 	ldr	x0, 37002010 <ullPortTaskHasFPUContextConst>
+    37001a5c:	f9400002 	ldr	x2, [x0]
+    37001a60:	f100005f 	cmp	x2, #0x0
+    37001a64:	54000220 	b.eq	37001aa8 <FreeRTOS_SWI_Handler+0xa8>  // b.none
+    37001a68:	adbf07e0 	stp	q0, q1, [sp, #-32]!
+    37001a6c:	adbf0fe2 	stp	q2, q3, [sp, #-32]!
+    37001a70:	adbf17e4 	stp	q4, q5, [sp, #-32]!
+    37001a74:	adbf1fe6 	stp	q6, q7, [sp, #-32]!
+    37001a78:	adbf27e8 	stp	q8, q9, [sp, #-32]!
+    37001a7c:	adbf2fea 	stp	q10, q11, [sp, #-32]!
+    37001a80:	adbf37ec 	stp	q12, q13, [sp, #-32]!
+    37001a84:	adbf3fee 	stp	q14, q15, [sp, #-32]!
+    37001a88:	adbf47f0 	stp	q16, q17, [sp, #-32]!
+    37001a8c:	adbf4ff2 	stp	q18, q19, [sp, #-32]!
+    37001a90:	adbf57f4 	stp	q20, q21, [sp, #-32]!
+    37001a94:	adbf5ff6 	stp	q22, q23, [sp, #-32]!
+    37001a98:	adbf67f8 	stp	q24, q25, [sp, #-32]!
+    37001a9c:	adbf6ffa 	stp	q26, q27, [sp, #-32]!
+    37001aa0:	adbf77fc 	stp	q28, q29, [sp, #-32]!
+    37001aa4:	adbf7ffe 	stp	q30, q31, [sp, #-32]!
+    37001aa8:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001aac:	58002aa0 	ldr	x0, 37002000 <pxCurrentTCBConst>
+    37001ab0:	f9400001 	ldr	x1, [x0]
+    37001ab4:	910003e0 	mov	x0, sp
+    37001ab8:	f9000020 	str	x0, [x1]
+    37001abc:	d50041bf 	msr	spsel, #0x1
+    37001ac0:	d5385200 	mrs	x0, esr_el1
+    37001ac4:	d35afc01 	lsr	x1, x0, #26
+    37001ac8:	f100543f 	cmp	x1, #0x15
+    37001acc:	54000661 	b.ne	37001b98 <FreeRTOS_Abort>  // b.any
+    37001ad0:	94000390 	bl	37002910 <vTaskSwitchContext>
+    37001ad4:	d50040bf 	msr	spsel, #0x0
+    37001ad8:	58002940 	ldr	x0, 37002000 <pxCurrentTCBConst>
+    37001adc:	f9400001 	ldr	x1, [x0]
+    37001ae0:	f9400020 	ldr	x0, [x1]
+    37001ae4:	9100001f 	mov	sp, x0
+    37001ae8:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001aec:	580028e0 	ldr	x0, 37002008 <ullCriticalNestingConst>
+    37001af0:	f9000003 	str	x3, [x0]
+    37001af4:	580028e0 	ldr	x0, 37002010 <ullPortTaskHasFPUContextConst>
+    37001af8:	f9000002 	str	x2, [x0]
+    37001afc:	f100005f 	cmp	x2, #0x0
+    37001b00:	54000220 	b.eq	37001b44 <FreeRTOS_SWI_Handler+0x144>  // b.none
+    37001b04:	acc17ffe 	ldp	q30, q31, [sp], #32
+    37001b08:	acc177fc 	ldp	q28, q29, [sp], #32
+    37001b0c:	acc16ffa 	ldp	q26, q27, [sp], #32
+    37001b10:	acc167f8 	ldp	q24, q25, [sp], #32
+    37001b14:	acc15ff6 	ldp	q22, q23, [sp], #32
+    37001b18:	acc157f4 	ldp	q20, q21, [sp], #32
+    37001b1c:	acc14ff2 	ldp	q18, q19, [sp], #32
+    37001b20:	acc147f0 	ldp	q16, q17, [sp], #32
+    37001b24:	acc13fee 	ldp	q14, q15, [sp], #32
+    37001b28:	acc137ec 	ldp	q12, q13, [sp], #32
+    37001b2c:	acc12fea 	ldp	q10, q11, [sp], #32
+    37001b30:	acc127e8 	ldp	q8, q9, [sp], #32
+    37001b34:	acc11fe6 	ldp	q6, q7, [sp], #32
+    37001b38:	acc117e4 	ldp	q4, q5, [sp], #32
+    37001b3c:	acc10fe2 	ldp	q2, q3, [sp], #32
+    37001b40:	acc107e0 	ldp	q0, q1, [sp], #32
+    37001b44:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001b48:	d5184003 	msr	spsr_el1, x3
+    37001b4c:	d5184022 	msr	elr_el1, x2
+    37001b50:	a8c17ffe 	ldp	x30, xzr, [sp], #16
+    37001b54:	a8c177fc 	ldp	x28, x29, [sp], #16
+    37001b58:	a8c16ffa 	ldp	x26, x27, [sp], #16
+    37001b5c:	a8c167f8 	ldp	x24, x25, [sp], #16
+    37001b60:	a8c15ff6 	ldp	x22, x23, [sp], #16
+    37001b64:	a8c157f4 	ldp	x20, x21, [sp], #16
+    37001b68:	a8c14ff2 	ldp	x18, x19, [sp], #16
+    37001b6c:	a8c147f0 	ldp	x16, x17, [sp], #16
+    37001b70:	a8c13fee 	ldp	x14, x15, [sp], #16
+    37001b74:	a8c137ec 	ldp	x12, x13, [sp], #16
+    37001b78:	a8c12fea 	ldp	x10, x11, [sp], #16
+    37001b7c:	a8c127e8 	ldp	x8, x9, [sp], #16
+    37001b80:	a8c11fe6 	ldp	x6, x7, [sp], #16
+    37001b84:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001b88:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001b8c:	a8c107e0 	ldp	x0, x1, [sp], #16
+    37001b90:	d50041bf 	msr	spsel, #0x1
+    37001b94:	d69f03e0 	eret
+
+0000000037001b98 <FreeRTOS_Abort>:
+    37001b98:	14000000 	b	37001b98 <FreeRTOS_Abort>
+    37001b9c:	d503201f 	nop
+    37001ba0:	d503201f 	nop
+    37001ba4:	d503201f 	nop
+    37001ba8:	d503201f 	nop
+    37001bac:	d503201f 	nop
+    37001bb0:	d503201f 	nop
+    37001bb4:	d503201f 	nop
+    37001bb8:	d503201f 	nop
+    37001bbc:	d503201f 	nop
+    37001bc0:	d503201f 	nop
+    37001bc4:	d503201f 	nop
+    37001bc8:	d503201f 	nop
+    37001bcc:	d503201f 	nop
+    37001bd0:	d503201f 	nop
+    37001bd4:	d503201f 	nop
+    37001bd8:	d503201f 	nop
+    37001bdc:	d503201f 	nop
+    37001be0:	d503201f 	nop
+    37001be4:	d503201f 	nop
+    37001be8:	d503201f 	nop
+    37001bec:	d503201f 	nop
+    37001bf0:	d503201f 	nop
+    37001bf4:	d503201f 	nop
+    37001bf8:	d503201f 	nop
+    37001bfc:	d503201f 	nop
+
+0000000037001c00 <vPortRestoreTaskContext>:
+    37001c00:	580021c1 	ldr	x1, 37002038 <ulCORE0_INT_SRCConst+0xc>
+    37001c04:	d518c001 	msr	vbar_el1, x1
+    37001c08:	d5033f9f 	dsb	sy
+    37001c0c:	d5033fdf 	isb
+    37001c10:	d50040bf 	msr	spsel, #0x0
+    37001c14:	58001f60 	ldr	x0, 37002000 <pxCurrentTCBConst>
+    37001c18:	f9400001 	ldr	x1, [x0]
+    37001c1c:	f9400020 	ldr	x0, [x1]
+    37001c20:	9100001f 	mov	sp, x0
+    37001c24:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001c28:	58001f00 	ldr	x0, 37002008 <ullCriticalNestingConst>
+    37001c2c:	f9000003 	str	x3, [x0]
+    37001c30:	58001f00 	ldr	x0, 37002010 <ullPortTaskHasFPUContextConst>
+    37001c34:	f9000002 	str	x2, [x0]
+    37001c38:	f100005f 	cmp	x2, #0x0
+    37001c3c:	54000220 	b.eq	37001c80 <vPortRestoreTaskContext+0x80>  // b.none
+    37001c40:	acc17ffe 	ldp	q30, q31, [sp], #32
+    37001c44:	acc177fc 	ldp	q28, q29, [sp], #32
+    37001c48:	acc16ffa 	ldp	q26, q27, [sp], #32
+    37001c4c:	acc167f8 	ldp	q24, q25, [sp], #32
+    37001c50:	acc15ff6 	ldp	q22, q23, [sp], #32
+    37001c54:	acc157f4 	ldp	q20, q21, [sp], #32
+    37001c58:	acc14ff2 	ldp	q18, q19, [sp], #32
+    37001c5c:	acc147f0 	ldp	q16, q17, [sp], #32
+    37001c60:	acc13fee 	ldp	q14, q15, [sp], #32
+    37001c64:	acc137ec 	ldp	q12, q13, [sp], #32
+    37001c68:	acc12fea 	ldp	q10, q11, [sp], #32
+    37001c6c:	acc127e8 	ldp	q8, q9, [sp], #32
+    37001c70:	acc11fe6 	ldp	q6, q7, [sp], #32
+    37001c74:	acc117e4 	ldp	q4, q5, [sp], #32
+    37001c78:	acc10fe2 	ldp	q2, q3, [sp], #32
+    37001c7c:	acc107e0 	ldp	q0, q1, [sp], #32
+    37001c80:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001c84:	d5184003 	msr	spsr_el1, x3
+    37001c88:	d5184022 	msr	elr_el1, x2
+    37001c8c:	a8c17ffe 	ldp	x30, xzr, [sp], #16
+    37001c90:	a8c177fc 	ldp	x28, x29, [sp], #16
+    37001c94:	a8c16ffa 	ldp	x26, x27, [sp], #16
+    37001c98:	a8c167f8 	ldp	x24, x25, [sp], #16
+    37001c9c:	a8c15ff6 	ldp	x22, x23, [sp], #16
+    37001ca0:	a8c157f4 	ldp	x20, x21, [sp], #16
+    37001ca4:	a8c14ff2 	ldp	x18, x19, [sp], #16
+    37001ca8:	a8c147f0 	ldp	x16, x17, [sp], #16
+    37001cac:	a8c13fee 	ldp	x14, x15, [sp], #16
+    37001cb0:	a8c137ec 	ldp	x12, x13, [sp], #16
+    37001cb4:	a8c12fea 	ldp	x10, x11, [sp], #16
+    37001cb8:	a8c127e8 	ldp	x8, x9, [sp], #16
+    37001cbc:	a8c11fe6 	ldp	x6, x7, [sp], #16
+    37001cc0:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001cc4:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001cc8:	a8c107e0 	ldp	x0, x1, [sp], #16
+    37001ccc:	d50041bf 	msr	spsel, #0x1
+    37001cd0:	d69f03e0 	eret
+    37001cd4:	d503201f 	nop
+    37001cd8:	d503201f 	nop
+    37001cdc:	d503201f 	nop
+    37001ce0:	d503201f 	nop
+    37001ce4:	d503201f 	nop
+    37001ce8:	d503201f 	nop
+    37001cec:	d503201f 	nop
+    37001cf0:	d503201f 	nop
+    37001cf4:	d503201f 	nop
+    37001cf8:	d503201f 	nop
+    37001cfc:	d503201f 	nop
+
+0000000037001d00 <FreeRTOS_IRQ_Handler>:
+    37001d00:	a9bf07e0 	stp	x0, x1, [sp, #-16]!
+    37001d04:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001d08:	a9bf17e4 	stp	x4, x5, [sp, #-16]!
+    37001d0c:	a9bf1fe6 	stp	x6, x7, [sp, #-16]!
+    37001d10:	a9bf27e8 	stp	x8, x9, [sp, #-16]!
+    37001d14:	a9bf2fea 	stp	x10, x11, [sp, #-16]!
+    37001d18:	a9bf37ec 	stp	x12, x13, [sp, #-16]!
+    37001d1c:	a9bf3fee 	stp	x14, x15, [sp, #-16]!
+    37001d20:	a9bf47f0 	stp	x16, x17, [sp, #-16]!
+    37001d24:	a9bf4ff2 	stp	x18, x19, [sp, #-16]!
+    37001d28:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    37001d2c:	d5384003 	mrs	x3, spsr_el1
+    37001d30:	d5384022 	mrs	x2, elr_el1
+    37001d34:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001d38:	58001725 	ldr	x5, 3700201c <ullPortInterruptNestingConst>
+    37001d3c:	f94000a1 	ldr	x1, [x5]
+    37001d40:	91000426 	add	x6, x1, #0x1
+    37001d44:	f90000a6 	str	x6, [x5]
+    37001d48:	a9bf17e1 	stp	x1, x5, [sp, #-16]!
+    37001d4c:	58001702 	ldr	x2, 3700202c <ulCORE0_INT_SRCConst>
+    37001d50:	f9400043 	ldr	x3, [x2]
+    37001d54:	b9400060 	ldr	w0, [x3]
+    37001d58:	97fffcee 	bl	37001110 <vApplicationIRQHandler>
+    37001d5c:	d50342df 	msr	daifset, #0x2
+    37001d60:	d5033f9f 	dsb	sy
+    37001d64:	d5033fdf 	isb
+    37001d68:	a8c117e1 	ldp	x1, x5, [sp], #16
+    37001d6c:	f90000a1 	str	x1, [x5]
+    37001d70:	f100003f 	cmp	x1, #0x0
+    37001d74:	54000f21 	b.ne	37001f58 <Exit_IRQ_No_Context_Switch>  // b.any
+    37001d78:	58001560 	ldr	x0, 37002024 <ullPortYieldRequiredConst>
+    37001d7c:	f9400001 	ldr	x1, [x0]
+    37001d80:	f100003f 	cmp	x1, #0x0
+    37001d84:	54000ea0 	b.eq	37001f58 <Exit_IRQ_No_Context_Switch>  // b.none
+    37001d88:	d2800002 	mov	x2, #0x0                   	// #0
+    37001d8c:	f9000002 	str	x2, [x0]
+    37001d90:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001d94:	d5184005 	msr	spsr_el1, x5
+    37001d98:	d5184024 	msr	elr_el1, x4
+    37001d9c:	d5033f9f 	dsb	sy
+    37001da0:	d5033fdf 	isb
+    37001da4:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    37001da8:	a8c14ff2 	ldp	x18, x19, [sp], #16
+    37001dac:	a8c147f0 	ldp	x16, x17, [sp], #16
+    37001db0:	a8c13fee 	ldp	x14, x15, [sp], #16
+    37001db4:	a8c137ec 	ldp	x12, x13, [sp], #16
+    37001db8:	a8c12fea 	ldp	x10, x11, [sp], #16
+    37001dbc:	a8c127e8 	ldp	x8, x9, [sp], #16
+    37001dc0:	a8c11fe6 	ldp	x6, x7, [sp], #16
+    37001dc4:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001dc8:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001dcc:	a8c107e0 	ldp	x0, x1, [sp], #16
+    37001dd0:	d50040bf 	msr	spsel, #0x0
+    37001dd4:	a9bf07e0 	stp	x0, x1, [sp, #-16]!
+    37001dd8:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001ddc:	a9bf17e4 	stp	x4, x5, [sp, #-16]!
+    37001de0:	a9bf1fe6 	stp	x6, x7, [sp, #-16]!
+    37001de4:	a9bf27e8 	stp	x8, x9, [sp, #-16]!
+    37001de8:	a9bf2fea 	stp	x10, x11, [sp, #-16]!
+    37001dec:	a9bf37ec 	stp	x12, x13, [sp, #-16]!
+    37001df0:	a9bf3fee 	stp	x14, x15, [sp, #-16]!
+    37001df4:	a9bf47f0 	stp	x16, x17, [sp, #-16]!
+    37001df8:	a9bf4ff2 	stp	x18, x19, [sp, #-16]!
+    37001dfc:	a9bf57f4 	stp	x20, x21, [sp, #-16]!
+    37001e00:	a9bf5ff6 	stp	x22, x23, [sp, #-16]!
+    37001e04:	a9bf67f8 	stp	x24, x25, [sp, #-16]!
+    37001e08:	a9bf6ffa 	stp	x26, x27, [sp, #-16]!
+    37001e0c:	a9bf77fc 	stp	x28, x29, [sp, #-16]!
+    37001e10:	a9bf7ffe 	stp	x30, xzr, [sp, #-16]!
+    37001e14:	d5384003 	mrs	x3, spsr_el1
+    37001e18:	d5384022 	mrs	x2, elr_el1
+    37001e1c:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001e20:	58000f40 	ldr	x0, 37002008 <ullCriticalNestingConst>
+    37001e24:	f9400003 	ldr	x3, [x0]
+    37001e28:	58000f40 	ldr	x0, 37002010 <ullPortTaskHasFPUContextConst>
+    37001e2c:	f9400002 	ldr	x2, [x0]
+    37001e30:	f100005f 	cmp	x2, #0x0
+    37001e34:	54000220 	b.eq	37001e78 <FreeRTOS_IRQ_Handler+0x178>  // b.none
+    37001e38:	adbf07e0 	stp	q0, q1, [sp, #-32]!
+    37001e3c:	adbf0fe2 	stp	q2, q3, [sp, #-32]!
+    37001e40:	adbf17e4 	stp	q4, q5, [sp, #-32]!
+    37001e44:	adbf1fe6 	stp	q6, q7, [sp, #-32]!
+    37001e48:	adbf27e8 	stp	q8, q9, [sp, #-32]!
+    37001e4c:	adbf2fea 	stp	q10, q11, [sp, #-32]!
+    37001e50:	adbf37ec 	stp	q12, q13, [sp, #-32]!
+    37001e54:	adbf3fee 	stp	q14, q15, [sp, #-32]!
+    37001e58:	adbf47f0 	stp	q16, q17, [sp, #-32]!
+    37001e5c:	adbf4ff2 	stp	q18, q19, [sp, #-32]!
+    37001e60:	adbf57f4 	stp	q20, q21, [sp, #-32]!
+    37001e64:	adbf5ff6 	stp	q22, q23, [sp, #-32]!
+    37001e68:	adbf67f8 	stp	q24, q25, [sp, #-32]!
+    37001e6c:	adbf6ffa 	stp	q26, q27, [sp, #-32]!
+    37001e70:	adbf77fc 	stp	q28, q29, [sp, #-32]!
+    37001e74:	adbf7ffe 	stp	q30, q31, [sp, #-32]!
+    37001e78:	a9bf0fe2 	stp	x2, x3, [sp, #-16]!
+    37001e7c:	58000c20 	ldr	x0, 37002000 <pxCurrentTCBConst>
+    37001e80:	f9400001 	ldr	x1, [x0]
+    37001e84:	910003e0 	mov	x0, sp
+    37001e88:	f9000020 	str	x0, [x1]
+    37001e8c:	d50041bf 	msr	spsel, #0x1
+    37001e90:	940002a0 	bl	37002910 <vTaskSwitchContext>
+    37001e94:	d50040bf 	msr	spsel, #0x0
+    37001e98:	58000b40 	ldr	x0, 37002000 <pxCurrentTCBConst>
+    37001e9c:	f9400001 	ldr	x1, [x0]
+    37001ea0:	f9400020 	ldr	x0, [x1]
+    37001ea4:	9100001f 	mov	sp, x0
+    37001ea8:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001eac:	58000ae0 	ldr	x0, 37002008 <ullCriticalNestingConst>
+    37001eb0:	f9000003 	str	x3, [x0]
+    37001eb4:	58000ae0 	ldr	x0, 37002010 <ullPortTaskHasFPUContextConst>
+    37001eb8:	f9000002 	str	x2, [x0]
+    37001ebc:	f100005f 	cmp	x2, #0x0
+    37001ec0:	54000220 	b.eq	37001f04 <FreeRTOS_IRQ_Handler+0x204>  // b.none
+    37001ec4:	acc17ffe 	ldp	q30, q31, [sp], #32
+    37001ec8:	acc177fc 	ldp	q28, q29, [sp], #32
+    37001ecc:	acc16ffa 	ldp	q26, q27, [sp], #32
+    37001ed0:	acc167f8 	ldp	q24, q25, [sp], #32
+    37001ed4:	acc15ff6 	ldp	q22, q23, [sp], #32
+    37001ed8:	acc157f4 	ldp	q20, q21, [sp], #32
+    37001edc:	acc14ff2 	ldp	q18, q19, [sp], #32
+    37001ee0:	acc147f0 	ldp	q16, q17, [sp], #32
+    37001ee4:	acc13fee 	ldp	q14, q15, [sp], #32
+    37001ee8:	acc137ec 	ldp	q12, q13, [sp], #32
+    37001eec:	acc12fea 	ldp	q10, q11, [sp], #32
+    37001ef0:	acc127e8 	ldp	q8, q9, [sp], #32
+    37001ef4:	acc11fe6 	ldp	q6, q7, [sp], #32
+    37001ef8:	acc117e4 	ldp	q4, q5, [sp], #32
+    37001efc:	acc10fe2 	ldp	q2, q3, [sp], #32
+    37001f00:	acc107e0 	ldp	q0, q1, [sp], #32
+    37001f04:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001f08:	d5184003 	msr	spsr_el1, x3
+    37001f0c:	d5184022 	msr	elr_el1, x2
+    37001f10:	a8c17ffe 	ldp	x30, xzr, [sp], #16
+    37001f14:	a8c177fc 	ldp	x28, x29, [sp], #16
+    37001f18:	a8c16ffa 	ldp	x26, x27, [sp], #16
+    37001f1c:	a8c167f8 	ldp	x24, x25, [sp], #16
+    37001f20:	a8c15ff6 	ldp	x22, x23, [sp], #16
+    37001f24:	a8c157f4 	ldp	x20, x21, [sp], #16
+    37001f28:	a8c14ff2 	ldp	x18, x19, [sp], #16
+    37001f2c:	a8c147f0 	ldp	x16, x17, [sp], #16
+    37001f30:	a8c13fee 	ldp	x14, x15, [sp], #16
+    37001f34:	a8c137ec 	ldp	x12, x13, [sp], #16
+    37001f38:	a8c12fea 	ldp	x10, x11, [sp], #16
+    37001f3c:	a8c127e8 	ldp	x8, x9, [sp], #16
+    37001f40:	a8c11fe6 	ldp	x6, x7, [sp], #16
+    37001f44:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001f48:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001f4c:	a8c107e0 	ldp	x0, x1, [sp], #16
+    37001f50:	d50041bf 	msr	spsel, #0x1
+    37001f54:	d69f03e0 	eret
+
+0000000037001f58 <Exit_IRQ_No_Context_Switch>:
+    37001f58:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001f5c:	d5184005 	msr	spsr_el1, x5
+    37001f60:	d5184024 	msr	elr_el1, x4
+    37001f64:	d5033f9f 	dsb	sy
+    37001f68:	d5033fdf 	isb
+    37001f6c:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    37001f70:	a8c14ff2 	ldp	x18, x19, [sp], #16
+    37001f74:	a8c147f0 	ldp	x16, x17, [sp], #16
+    37001f78:	a8c13fee 	ldp	x14, x15, [sp], #16
+    37001f7c:	a8c137ec 	ldp	x12, x13, [sp], #16
+    37001f80:	a8c12fea 	ldp	x10, x11, [sp], #16
+    37001f84:	a8c127e8 	ldp	x8, x9, [sp], #16
+    37001f88:	a8c11fe6 	ldp	x6, x7, [sp], #16
+    37001f8c:	a8c117e4 	ldp	x4, x5, [sp], #16
+    37001f90:	a8c10fe2 	ldp	x2, x3, [sp], #16
+    37001f94:	a8c107e0 	ldp	x0, x1, [sp], #16
+    37001f98:	d69f03e0 	eret
+    37001f9c:	d503201f 	nop
+    37001fa0:	d503201f 	nop
+    37001fa4:	d503201f 	nop
+    37001fa8:	d503201f 	nop
+    37001fac:	d503201f 	nop
+    37001fb0:	d503201f 	nop
+    37001fb4:	d503201f 	nop
+    37001fb8:	d503201f 	nop
+    37001fbc:	d503201f 	nop
+    37001fc0:	d503201f 	nop
+    37001fc4:	d503201f 	nop
+    37001fc8:	d503201f 	nop
+    37001fcc:	d503201f 	nop
+    37001fd0:	d503201f 	nop
+    37001fd4:	d503201f 	nop
+    37001fd8:	d503201f 	nop
+    37001fdc:	d503201f 	nop
+    37001fe0:	d503201f 	nop
+    37001fe4:	d503201f 	nop
+    37001fe8:	d503201f 	nop
+    37001fec:	d503201f 	nop
+    37001ff0:	d503201f 	nop
+    37001ff4:	d503201f 	nop
+    37001ff8:	d503201f 	nop
+    37001ffc:	d503201f 	nop
+
+0000000037002000 <pxCurrentTCBConst>:
+    37002000:	37006310 	.word	0x37006310
+    37002004:	00000000 	.word	0x00000000
+
+0000000037002008 <ullCriticalNestingConst>:
+    37002008:	37005f70 	.word	0x37005f70
+    3700200c:	00000000 	.word	0x00000000
+
+0000000037002010 <ullPortTaskHasFPUContextConst>:
+    37002010:	370061c0 	.word	0x370061c0
+    37002014:	00000000 	.word	0x00000000
+
+0000000037002018 <vApplicationIRQHandlerConst>:
+    37002018:	37001110 	.word	0x37001110
+
+000000003700201c <ullPortInterruptNestingConst>:
+    3700201c:	370061b8 	.word	0x370061b8
+    37002020:	00000000 	.word	0x00000000
+
+0000000037002024 <ullPortYieldRequiredConst>:
+    37002024:	370061b0 	.word	0x370061b0
+    37002028:	00000000 	.word	0x00000000
+
+000000003700202c <ulCORE0_INT_SRCConst>:
+    3700202c:	37004bb8 	.word	0x37004bb8
+	...
+    37002038:	37000800 	.word	0x37000800
+    3700203c:	00000000 	.word	0x00000000
+
+0000000037002040 <vListInitialise>:
+    37002040:	91004001 	add	x1, x0, #0x10
+    37002044:	92800002 	mov	x2, #0xffffffffffffffff    	// #-1
+    37002048:	f900001f 	str	xzr, [x0]
+    3700204c:	a9008801 	stp	x1, x2, [x0, #8]
+    37002050:	a9018401 	stp	x1, x1, [x0, #24]
+    37002054:	d65f03c0 	ret
+    37002058:	d503201f 	nop
+    3700205c:	d503201f 	nop
+
+0000000037002060 <vListInitialiseItem>:
+    37002060:	f900101f 	str	xzr, [x0, #32]
+    37002064:	d65f03c0 	ret
+    37002068:	d503201f 	nop
+    3700206c:	d503201f 	nop
+
+0000000037002070 <vListInsertEnd>:
+    37002070:	f9400403 	ldr	x3, [x0, #8]
+    37002074:	f9400002 	ldr	x2, [x0]
+    37002078:	f9400864 	ldr	x4, [x3, #16]
+    3700207c:	a9009023 	stp	x3, x4, [x1, #8]
+    37002080:	91000442 	add	x2, x2, #0x1
+    37002084:	f9000481 	str	x1, [x4, #8]
+    37002088:	f9000861 	str	x1, [x3, #16]
+    3700208c:	f9001020 	str	x0, [x1, #32]
+    37002090:	f9000002 	str	x2, [x0]
+    37002094:	d65f03c0 	ret
+    37002098:	d503201f 	nop
+    3700209c:	d503201f 	nop
+
+00000000370020a0 <vListInsert>:
+    370020a0:	f9400025 	ldr	x5, [x1]
+    370020a4:	91004002 	add	x2, x0, #0x10
+    370020a8:	b10004bf 	cmn	x5, #0x1
+    370020ac:	540001e0 	b.eq	370020e8 <vListInsert+0x48>  // b.none
+    370020b0:	aa0203e4 	mov	x4, x2
+    370020b4:	f9400442 	ldr	x2, [x2, #8]
+    370020b8:	f9400043 	ldr	x3, [x2]
+    370020bc:	eb05007f 	cmp	x3, x5
+    370020c0:	54ffff89 	b.ls	370020b0 <vListInsert+0x10>  // b.plast
+    370020c4:	f9000422 	str	x2, [x1, #8]
+    370020c8:	f9000841 	str	x1, [x2, #16]
+    370020cc:	f9400002 	ldr	x2, [x0]
+    370020d0:	f9000824 	str	x4, [x1, #16]
+    370020d4:	f9000481 	str	x1, [x4, #8]
+    370020d8:	f9001020 	str	x0, [x1, #32]
+    370020dc:	91000441 	add	x1, x2, #0x1
+    370020e0:	f9000001 	str	x1, [x0]
+    370020e4:	d65f03c0 	ret
+    370020e8:	f9401004 	ldr	x4, [x0, #32]
+    370020ec:	f9400482 	ldr	x2, [x4, #8]
+    370020f0:	17fffff5 	b	370020c4 <vListInsert+0x24>
+    370020f4:	d503201f 	nop
+    370020f8:	d503201f 	nop
+    370020fc:	d503201f 	nop
+
+0000000037002100 <uxListRemove>:
+    37002100:	a9408803 	ldp	x3, x2, [x0, #8]
+    37002104:	f9401001 	ldr	x1, [x0, #32]
+    37002108:	f9400424 	ldr	x4, [x1, #8]
+    3700210c:	f9000862 	str	x2, [x3, #16]
+    37002110:	f9000443 	str	x3, [x2, #8]
+    37002114:	eb00009f 	cmp	x4, x0
+    37002118:	540000e0 	b.eq	37002134 <uxListRemove+0x34>  // b.none
+    3700211c:	f9400022 	ldr	x2, [x1]
+    37002120:	f900101f 	str	xzr, [x0, #32]
+    37002124:	d1000440 	sub	x0, x2, #0x1
+    37002128:	f9000020 	str	x0, [x1]
+    3700212c:	f9400020 	ldr	x0, [x1]
+    37002130:	d65f03c0 	ret
+    37002134:	f9000422 	str	x2, [x1, #8]
+    37002138:	f9400022 	ldr	x2, [x1]
+    3700213c:	f900101f 	str	xzr, [x0, #32]
+    37002140:	d1000440 	sub	x0, x2, #0x1
+    37002144:	f9000020 	str	x0, [x1]
+    37002148:	f9400020 	ldr	x0, [x1]
+    3700214c:	d65f03c0 	ret
+
+0000000037002150 <prvIdleTask>:
+    37002150:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002154:	910003fd 	mov	x29, sp
+    37002158:	f9000bf3 	str	x19, [sp, #16]
+    3700215c:	90000033 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37002160:	f940e660 	ldr	x0, [x19, #456]
+    37002164:	f100041f 	cmp	x0, #0x1
+    37002168:	54000049 	b.ls	37002170 <prvIdleTask+0x20>  // b.plast
+    3700216c:	d4000001 	svc	#0x0
+    37002170:	97fffd20 	bl	370015f0 <vApplicationIdleHook>
+    37002174:	17fffffb 	b	37002160 <prvIdleTask+0x10>
+    37002178:	d503201f 	nop
+    3700217c:	d503201f 	nop
+
+0000000037002180 <prvAddCurrentTaskToDelayedList.isra.0>:
+    37002180:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002184:	910003fd 	mov	x29, sp
+    37002188:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700218c:	90000033 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37002190:	91072273 	add	x19, x19, #0x1c8
+    37002194:	f940a274 	ldr	x20, [x19, #320]
+    37002198:	f90013f5 	str	x21, [sp, #32]
+    3700219c:	aa0003f5 	mov	x21, x0
+    370021a0:	f940a660 	ldr	x0, [x19, #328]
+    370021a4:	91002000 	add	x0, x0, #0x8
+    370021a8:	97ffffd6 	bl	37002100 <uxListRemove>
+    370021ac:	f940a660 	ldr	x0, [x19, #328]
+    370021b0:	ab150294 	adds	x20, x20, x21
+    370021b4:	f9000414 	str	x20, [x0, #8]
+    370021b8:	54000103 	b.cc	370021d8 <prvAddCurrentTaskToDelayedList.isra.0+0x58>  // b.lo, b.ul, b.last
+    370021bc:	f94013f5 	ldr	x21, [sp, #32]
+    370021c0:	f940aa60 	ldr	x0, [x19, #336]
+    370021c4:	f940a661 	ldr	x1, [x19, #328]
+    370021c8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370021cc:	91002021 	add	x1, x1, #0x8
+    370021d0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370021d4:	17ffffb3 	b	370020a0 <vListInsert>
+    370021d8:	f940ae60 	ldr	x0, [x19, #344]
+    370021dc:	f940a661 	ldr	x1, [x19, #328]
+    370021e0:	91002021 	add	x1, x1, #0x8
+    370021e4:	97ffffaf 	bl	370020a0 <vListInsert>
+    370021e8:	f940b260 	ldr	x0, [x19, #352]
+    370021ec:	eb00029f 	cmp	x20, x0
+    370021f0:	54000042 	b.cs	370021f8 <prvAddCurrentTaskToDelayedList.isra.0+0x78>  // b.hs, b.nlast
+    370021f4:	f900b274 	str	x20, [x19, #352]
+    370021f8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370021fc:	f94013f5 	ldr	x21, [sp, #32]
+    37002200:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002204:	d65f03c0 	ret
+    37002208:	d503201f 	nop
+    3700220c:	d503201f 	nop
+
+0000000037002210 <xTaskCreate>:
+    37002210:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+    37002214:	910003fd 	mov	x29, sp
+    37002218:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700221c:	aa0103f4 	mov	x20, x1
+    37002220:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002224:	aa0403f5 	mov	x21, x4
+    37002228:	a90363f7 	stp	x23, x24, [sp, #48]
+    3700222c:	aa0003f8 	mov	x24, x0
+    37002230:	aa0503f7 	mov	x23, x5
+    37002234:	d37d3c40 	ubfiz	x0, x2, #3, #16
+    37002238:	a9046bf9 	stp	x25, x26, [sp, #64]
+    3700223c:	aa0303f9 	mov	x25, x3
+    37002240:	12003c5a 	and	w26, w2, #0xffff
+    37002244:	94000a03 	bl	37004a50 <pvPortMalloc>
+    37002248:	b4000ac0 	cbz	x0, 370023a0 <xTaskCreate+0x190>
+    3700224c:	aa0003f6 	mov	x22, x0
+    37002250:	d2801200 	mov	x0, #0x90                  	// #144
+    37002254:	940009ff 	bl	37004a50 <pvPortMalloc>
+    37002258:	aa0003f3 	mov	x19, x0
+    3700225c:	b40009e0 	cbz	x0, 37002398 <xTaskCreate+0x188>
+    37002260:	5100075a 	sub	w26, w26, #0x1
+    37002264:	f9003276 	str	x22, [x19, #96]
+    37002268:	9101a000 	add	x0, x0, #0x68
+    3700226c:	d2800006 	mov	x6, #0x0                   	// #0
+    37002270:	8b1a0ed6 	add	x22, x22, x26, lsl #3
+    37002274:	927ceed6 	and	x22, x22, #0xfffffffffffffff0
+    37002278:	38666a87 	ldrb	w7, [x20, x6]
+    3700227c:	38266807 	strb	w7, [x0, x6]
+    37002280:	910004c6 	add	x6, x6, #0x1
+    37002284:	f10040df 	cmp	x6, #0x10
+    37002288:	34000047 	cbz	w7, 37002290 <xTaskCreate+0x80>
+    3700228c:	54ffff61 	b.ne	37002278 <xTaskCreate+0x68>  // b.any
+    37002290:	f1001ebf 	cmp	x21, #0x7
+    37002294:	d28000e0 	mov	x0, #0x7                   	// #7
+    37002298:	9a8092b5 	csel	x21, x21, x0, ls	// ls = plast
+    3700229c:	f9002e75 	str	x21, [x19, #88]
+    370022a0:	3901de7f 	strb	wzr, [x19, #119]
+    370022a4:	9100227a 	add	x26, x19, #0x8
+    370022a8:	a907fe75 	stp	x21, xzr, [x19, #120]
+    370022ac:	aa1a03e0 	mov	x0, x26
+    370022b0:	97ffff6c 	bl	37002060 <vListInitialiseItem>
+    370022b4:	9100c260 	add	x0, x19, #0x30
+    370022b8:	97ffff6a 	bl	37002060 <vListInitialiseItem>
+    370022bc:	b9008a7f 	str	wzr, [x19, #136]
+    370022c0:	d2800100 	mov	x0, #0x8                   	// #8
+    370022c4:	cb150000 	sub	x0, x0, x21
+    370022c8:	f9001273 	str	x19, [x19, #32]
+    370022cc:	f9001a60 	str	x0, [x19, #48]
+    370022d0:	aa1903e2 	mov	x2, x25
+    370022d4:	f9002673 	str	x19, [x19, #72]
+    370022d8:	aa1803e1 	mov	x1, x24
+    370022dc:	3902327f 	strb	wzr, [x19, #140]
+    370022e0:	aa1603e0 	mov	x0, x22
+    370022e4:	97fffcf7 	bl	370016c0 <pxPortInitialiseStack>
+    370022e8:	f9000260 	str	x0, [x19]
+    370022ec:	b4000057 	cbz	x23, 370022f4 <xTaskCreate+0xe4>
+    370022f0:	f90002f3 	str	x19, [x23]
+    370022f4:	97fffd5f 	bl	37001870 <vPortEnterCritical>
+    370022f8:	90000035 	adrp	x21, 37006000 <g_vector_table+0x60>
+    370022fc:	910722a1 	add	x1, x21, #0x1c8
+    37002300:	f940b420 	ldr	x0, [x1, #360]
+    37002304:	91000400 	add	x0, x0, #0x1
+    37002308:	f900b420 	str	x0, [x1, #360]
+    3700230c:	f940a420 	ldr	x0, [x1, #328]
+    37002310:	b4000560 	cbz	x0, 370023bc <xTaskCreate+0x1ac>
+    37002314:	f940f422 	ldr	x2, [x1, #488]
+    37002318:	f9402e60 	ldr	x0, [x19, #88]
+    3700231c:	b50000e2 	cbnz	x2, 37002338 <xTaskCreate+0x128>
+    37002320:	f940a422 	ldr	x2, [x1, #328]
+    37002324:	f9402c42 	ldr	x2, [x2, #88]
+    37002328:	eb00005f 	cmp	x2, x0
+    3700232c:	54000068 	b.hi	37002338 <xTaskCreate+0x128>  // b.pmore
+    37002330:	f900a433 	str	x19, [x1, #328]
+    37002334:	d503201f 	nop
+    37002338:	910722a1 	add	x1, x21, #0x1c8
+    3700233c:	f940f822 	ldr	x2, [x1, #496]
+    37002340:	f940fc23 	ldr	x3, [x1, #504]
+    37002344:	91000442 	add	x2, x2, #0x1
+    37002348:	f900f822 	str	x2, [x1, #496]
+    3700234c:	eb00007f 	cmp	x3, x0
+    37002350:	54000042 	b.cs	37002358 <xTaskCreate+0x148>  // b.hs, b.nlast
+    37002354:	f900fc20 	str	x0, [x1, #504]
+    37002358:	910722b5 	add	x21, x21, #0x1c8
+    3700235c:	d2800502 	mov	x2, #0x28                  	// #40
+    37002360:	aa1a03e1 	mov	x1, x26
+    37002364:	9b025400 	madd	x0, x0, x2, x21
+    37002368:	97ffff42 	bl	37002070 <vListInsertEnd>
+    3700236c:	97fffd4d 	bl	370018a0 <vPortExitCritical>
+    37002370:	f940f6a0 	ldr	x0, [x21, #488]
+    37002374:	b40000e0 	cbz	x0, 37002390 <xTaskCreate+0x180>
+    37002378:	f940a6a1 	ldr	x1, [x21, #328]
+    3700237c:	f9402e60 	ldr	x0, [x19, #88]
+    37002380:	f9402c21 	ldr	x1, [x1, #88]
+    37002384:	eb00003f 	cmp	x1, x0
+    37002388:	54000042 	b.cs	37002390 <xTaskCreate+0x180>  // b.hs, b.nlast
+    3700238c:	d4000001 	svc	#0x0
+    37002390:	d2800020 	mov	x0, #0x1                   	// #1
+    37002394:	14000004 	b	370023a4 <xTaskCreate+0x194>
+    37002398:	aa1603e0 	mov	x0, x22
+    3700239c:	940009d1 	bl	37004ae0 <vPortFree>
+    370023a0:	92800000 	mov	x0, #0xffffffffffffffff    	// #-1
+    370023a4:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370023a8:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    370023ac:	a94363f7 	ldp	x23, x24, [sp, #48]
+    370023b0:	a9446bf9 	ldp	x25, x26, [sp, #64]
+    370023b4:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    370023b8:	d65f03c0 	ret
+    370023bc:	f900a433 	str	x19, [x1, #328]
+    370023c0:	f940b420 	ldr	x0, [x1, #360]
+    370023c4:	f100041f 	cmp	x0, #0x1
+    370023c8:	54000060 	b.eq	370023d4 <xTaskCreate+0x1c4>  // b.none
+    370023cc:	f9402e60 	ldr	x0, [x19, #88]
+    370023d0:	17ffffda 	b	37002338 <xTaskCreate+0x128>
+    370023d4:	aa0103f4 	mov	x20, x1
+    370023d8:	91050036 	add	x22, x1, #0x140
+    370023dc:	d503201f 	nop
+    370023e0:	aa1403e0 	mov	x0, x20
+    370023e4:	9100a294 	add	x20, x20, #0x28
+    370023e8:	97ffff16 	bl	37002040 <vListInitialise>
+    370023ec:	eb1402df 	cmp	x22, x20
+    370023f0:	54ffff81 	b.ne	370023e0 <xTaskCreate+0x1d0>  // b.any
+    370023f4:	910722b4 	add	x20, x21, #0x1c8
+    370023f8:	9105c297 	add	x23, x20, #0x170
+    370023fc:	91066296 	add	x22, x20, #0x198
+    37002400:	aa1703e0 	mov	x0, x23
+    37002404:	97ffff0f 	bl	37002040 <vListInitialise>
+    37002408:	aa1603e0 	mov	x0, x22
+    3700240c:	97ffff0d 	bl	37002040 <vListInitialise>
+    37002410:	91070280 	add	x0, x20, #0x1c0
+    37002414:	97ffff0b 	bl	37002040 <vListInitialise>
+    37002418:	f900ae97 	str	x23, [x20, #344]
+    3700241c:	f9402e60 	ldr	x0, [x19, #88]
+    37002420:	f900aa96 	str	x22, [x20, #336]
+    37002424:	17ffffc5 	b	37002338 <xTaskCreate+0x128>
+    37002428:	d503201f 	nop
+    3700242c:	d503201f 	nop
+
+0000000037002430 <vTaskStartScheduler>:
+    37002430:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002434:	d0000001 	adrp	x1, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37002438:	90000000 	adrp	x0, 37002000 <pxCurrentTCBConst>
+    3700243c:	910003fd 	mov	x29, sp
+    37002440:	f9000bf3 	str	x19, [sp, #16]
+    37002444:	90000033 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37002448:	91072273 	add	x19, x19, #0x1c8
+    3700244c:	912ea021 	add	x1, x1, #0xba8
+    37002450:	91054000 	add	x0, x0, #0x150
+    37002454:	91080265 	add	x5, x19, #0x200
+    37002458:	d2800004 	mov	x4, #0x0                   	// #0
+    3700245c:	d2800003 	mov	x3, #0x0                   	// #0
+    37002460:	52801902 	mov	w2, #0xc8                  	// #200
+    37002464:	97ffff6b 	bl	37002210 <xTaskCreate>
+    37002468:	f100041f 	cmp	x0, #0x1
+    3700246c:	54000080 	b.eq	3700247c <vTaskStartScheduler+0x4c>  // b.none
+    37002470:	f9400bf3 	ldr	x19, [sp, #16]
+    37002474:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002478:	d65f03c0 	ret
+    3700247c:	940007fd 	bl	37004470 <xTimerCreateTimerTask>
+    37002480:	f100041f 	cmp	x0, #0x1
+    37002484:	54ffff61 	b.ne	37002470 <vTaskStartScheduler+0x40>  // b.any
+    37002488:	d50342df 	msr	daifset, #0x2
+    3700248c:	d5033f9f 	dsb	sy
+    37002490:	d5033fdf 	isb
+    37002494:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+    37002498:	f900b261 	str	x1, [x19, #352]
+    3700249c:	f900f660 	str	x0, [x19, #488]
+    370024a0:	f900a27f 	str	xzr, [x19, #320]
+    370024a4:	f9400bf3 	ldr	x19, [sp, #16]
+    370024a8:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370024ac:	17fffcdd 	b	37001820 <xPortStartScheduler>
+
+00000000370024b0 <vTaskEndScheduler>:
+    370024b0:	d50342df 	msr	daifset, #0x2
+    370024b4:	d5033f9f 	dsb	sy
+    370024b8:	d5033fdf 	isb
+    370024bc:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    370024c0:	91072000 	add	x0, x0, #0x1c8
+    370024c4:	f900f41f 	str	xzr, [x0, #488]
+    370024c8:	17fffce6 	b	37001860 <vPortEndScheduler>
+    370024cc:	d503201f 	nop
+
+00000000370024d0 <vTaskSuspendAll>:
+    370024d0:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    370024d4:	91072000 	add	x0, x0, #0x1c8
+    370024d8:	f9410401 	ldr	x1, [x0, #520]
+    370024dc:	91000421 	add	x1, x1, #0x1
+    370024e0:	f9010401 	str	x1, [x0, #520]
+    370024e4:	d65f03c0 	ret
+    370024e8:	d503201f 	nop
+    370024ec:	d503201f 	nop
+
+00000000370024f0 <xTaskGetTickCount>:
+    370024f0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370024f4:	910003fd 	mov	x29, sp
+    370024f8:	f9000bf3 	str	x19, [sp, #16]
+    370024fc:	97fffcdd 	bl	37001870 <vPortEnterCritical>
+    37002500:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002504:	91072000 	add	x0, x0, #0x1c8
+    37002508:	f940a013 	ldr	x19, [x0, #320]
+    3700250c:	97fffce5 	bl	370018a0 <vPortExitCritical>
+    37002510:	aa1303e0 	mov	x0, x19
+    37002514:	f9400bf3 	ldr	x19, [sp, #16]
+    37002518:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    3700251c:	d65f03c0 	ret
+
+0000000037002520 <xTaskGetTickCountFromISR>:
+    37002520:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002524:	91072000 	add	x0, x0, #0x1c8
+    37002528:	f940a000 	ldr	x0, [x0, #320]
+    3700252c:	d65f03c0 	ret
+
+0000000037002530 <uxTaskGetNumberOfTasks>:
+    37002530:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002534:	91072000 	add	x0, x0, #0x1c8
+    37002538:	f940b400 	ldr	x0, [x0, #360]
+    3700253c:	d65f03c0 	ret
+
+0000000037002540 <pcTaskGetName>:
+    37002540:	b4000060 	cbz	x0, 3700254c <pcTaskGetName+0xc>
+    37002544:	9101a000 	add	x0, x0, #0x68
+    37002548:	d65f03c0 	ret
+    3700254c:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002550:	91072000 	add	x0, x0, #0x1c8
+    37002554:	f940a400 	ldr	x0, [x0, #328]
+    37002558:	9101a000 	add	x0, x0, #0x68
+    3700255c:	d65f03c0 	ret
+
+0000000037002560 <xTaskIncrementTick>:
+    37002560:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+    37002564:	910003fd 	mov	x29, sp
+    37002568:	a90363f7 	stp	x23, x24, [sp, #48]
+    3700256c:	90000038 	adrp	x24, 37006000 <g_vector_table+0x60>
+    37002570:	91072300 	add	x0, x24, #0x1c8
+    37002574:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002578:	f9410401 	ldr	x1, [x0, #520]
+    3700257c:	b5000c01 	cbnz	x1, 370026fc <xTaskIncrementTick+0x19c>
+    37002580:	f940a017 	ldr	x23, [x0, #320]
+    37002584:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002588:	910006f7 	add	x23, x23, #0x1
+    3700258c:	f900a017 	str	x23, [x0, #320]
+    37002590:	b4000937 	cbz	x23, 370026b4 <xTaskIncrementTick+0x154>
+    37002594:	91072314 	add	x20, x24, #0x1c8
+    37002598:	d2800015 	mov	x21, #0x0                   	// #0
+    3700259c:	f940b280 	ldr	x0, [x20, #352]
+    370025a0:	eb17001f 	cmp	x0, x23
+    370025a4:	540004e8 	b.hi	37002640 <xTaskIncrementTick+0xe0>  // b.pmore
+    370025a8:	f940ae80 	ldr	x0, [x20, #344]
+    370025ac:	f9400000 	ldr	x0, [x0]
+    370025b0:	b4000d80 	cbz	x0, 37002760 <xTaskIncrementTick+0x200>
+    370025b4:	a9046bf9 	stp	x25, x26, [sp, #64]
+    370025b8:	d280051a 	mov	x26, #0x28                  	// #40
+    370025bc:	d2800039 	mov	x25, #0x1                   	// #1
+    370025c0:	14000016 	b	37002618 <xTaskIncrementTick+0xb8>
+    370025c4:	97fffecf 	bl	37002100 <uxListRemove>
+    370025c8:	f9402a61 	ldr	x1, [x19, #80]
+    370025cc:	9100c260 	add	x0, x19, #0x30
+    370025d0:	b4000041 	cbz	x1, 370025d8 <xTaskIncrementTick+0x78>
+    370025d4:	97fffecb 	bl	37002100 <uxListRemove>
+    370025d8:	f940fe82 	ldr	x2, [x20, #504]
+    370025dc:	aa1603e1 	mov	x1, x22
+    370025e0:	f9402e60 	ldr	x0, [x19, #88]
+    370025e4:	eb02001f 	cmp	x0, x2
+    370025e8:	54000049 	b.ls	370025f0 <xTaskIncrementTick+0x90>  // b.plast
+    370025ec:	f900fe80 	str	x0, [x20, #504]
+    370025f0:	9b1a5000 	madd	x0, x0, x26, x20
+    370025f4:	97fffe9f 	bl	37002070 <vListInsertEnd>
+    370025f8:	f940a681 	ldr	x1, [x20, #328]
+    370025fc:	f940ae80 	ldr	x0, [x20, #344]
+    37002600:	f9402e62 	ldr	x2, [x19, #88]
+    37002604:	f9400000 	ldr	x0, [x0]
+    37002608:	f9402c21 	ldr	x1, [x1, #88]
+    3700260c:	eb01005f 	cmp	x2, x1
+    37002610:	9a9932b5 	csel	x21, x21, x25, cc	// cc = lo, ul, last
+    37002614:	b4000a40 	cbz	x0, 3700275c <xTaskIncrementTick+0x1fc>
+    37002618:	f940ae80 	ldr	x0, [x20, #344]
+    3700261c:	f9400c00 	ldr	x0, [x0, #24]
+    37002620:	f9400c13 	ldr	x19, [x0, #24]
+    37002624:	91002276 	add	x22, x19, #0x8
+    37002628:	f9400661 	ldr	x1, [x19, #8]
+    3700262c:	aa1603e0 	mov	x0, x22
+    37002630:	eb0102ff 	cmp	x23, x1
+    37002634:	54fffc82 	b.cs	370025c4 <xTaskIncrementTick+0x64>  // b.hs, b.nlast
+    37002638:	a9446bf9 	ldp	x25, x26, [sp, #64]
+    3700263c:	f900b281 	str	x1, [x20, #352]
+    37002640:	91072300 	add	x0, x24, #0x1c8
+    37002644:	d2800502 	mov	x2, #0x28                  	// #40
+    37002648:	f940a401 	ldr	x1, [x0, #328]
+    3700264c:	f9402c21 	ldr	x1, [x1, #88]
+    37002650:	9b027c21 	mul	x1, x1, x2
+    37002654:	f8616801 	ldr	x1, [x0, x1]
+    37002658:	f9410c00 	ldr	x0, [x0, #536]
+    3700265c:	f100083f 	cmp	x1, #0x2
+    37002660:	9a9f36b5 	csinc	x21, x21, xzr, cc	// cc = lo, ul, last
+    37002664:	b4000140 	cbz	x0, 3700268c <xTaskIncrementTick+0x12c>
+    37002668:	91072318 	add	x24, x24, #0x1c8
+    3700266c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002670:	f9411300 	ldr	x0, [x24, #544]
+    37002674:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37002678:	f100001f 	cmp	x0, #0x0
+    3700267c:	9a9f06a0 	csinc	x0, x21, xzr, eq	// eq = none
+    37002680:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002684:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    37002688:	d65f03c0 	ret
+    3700268c:	91072318 	add	x24, x24, #0x1c8
+    37002690:	97fffbdc 	bl	37001600 <vApplicationTickHook>
+    37002694:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002698:	f9411300 	ldr	x0, [x24, #544]
+    3700269c:	a94363f7 	ldp	x23, x24, [sp, #48]
+    370026a0:	f100001f 	cmp	x0, #0x0
+    370026a4:	9a9f06a0 	csinc	x0, x21, xzr, eq	// eq = none
+    370026a8:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    370026ac:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    370026b0:	d65f03c0 	ret
+    370026b4:	f940ac01 	ldr	x1, [x0, #344]
+    370026b8:	f940a802 	ldr	x2, [x0, #336]
+    370026bc:	f900ac02 	str	x2, [x0, #344]
+    370026c0:	f900a801 	str	x1, [x0, #336]
+    370026c4:	f9410801 	ldr	x1, [x0, #528]
+    370026c8:	91000421 	add	x1, x1, #0x1
+    370026cc:	f9010801 	str	x1, [x0, #528]
+    370026d0:	f940ac01 	ldr	x1, [x0, #344]
+    370026d4:	f9400021 	ldr	x1, [x1]
+    370026d8:	b50002c1 	cbnz	x1, 37002730 <xTaskIncrementTick+0x1d0>
+    370026dc:	91072314 	add	x20, x24, #0x1c8
+    370026e0:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+    370026e4:	f900b001 	str	x1, [x0, #352]
+    370026e8:	d2800015 	mov	x21, #0x0                   	// #0
+    370026ec:	f940b280 	ldr	x0, [x20, #352]
+    370026f0:	eb17001f 	cmp	x0, x23
+    370026f4:	54fffa68 	b.hi	37002640 <xTaskIncrementTick+0xe0>  // b.pmore
+    370026f8:	17ffffac 	b	370025a8 <xTaskIncrementTick+0x48>
+    370026fc:	f9410c01 	ldr	x1, [x0, #536]
+    37002700:	91072318 	add	x24, x24, #0x1c8
+    37002704:	d2800015 	mov	x21, #0x0                   	// #0
+    37002708:	91000421 	add	x1, x1, #0x1
+    3700270c:	f9010c01 	str	x1, [x0, #536]
+    37002710:	97fffbbc 	bl	37001600 <vApplicationTickHook>
+    37002714:	f9411300 	ldr	x0, [x24, #544]
+    37002718:	a94363f7 	ldp	x23, x24, [sp, #48]
+    3700271c:	f100001f 	cmp	x0, #0x0
+    37002720:	9a9f06a0 	csinc	x0, x21, xzr, eq	// eq = none
+    37002724:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002728:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    3700272c:	d65f03c0 	ret
+    37002730:	f940ac01 	ldr	x1, [x0, #344]
+    37002734:	91072314 	add	x20, x24, #0x1c8
+    37002738:	d2800015 	mov	x21, #0x0                   	// #0
+    3700273c:	f9400c21 	ldr	x1, [x1, #24]
+    37002740:	f9400c21 	ldr	x1, [x1, #24]
+    37002744:	f9400421 	ldr	x1, [x1, #8]
+    37002748:	f900b001 	str	x1, [x0, #352]
+    3700274c:	f940b280 	ldr	x0, [x20, #352]
+    37002750:	eb17001f 	cmp	x0, x23
+    37002754:	54fff768 	b.hi	37002640 <xTaskIncrementTick+0xe0>  // b.pmore
+    37002758:	17ffff94 	b	370025a8 <xTaskIncrementTick+0x48>
+    3700275c:	a9446bf9 	ldp	x25, x26, [sp, #64]
+    37002760:	91072300 	add	x0, x24, #0x1c8
+    37002764:	92800001 	mov	x1, #0xffffffffffffffff    	// #-1
+    37002768:	f900b001 	str	x1, [x0, #352]
+    3700276c:	17ffffb5 	b	37002640 <xTaskIncrementTick+0xe0>
+
+0000000037002770 <xTaskResumeAll>:
+    37002770:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    37002774:	910003fd 	mov	x29, sp
+    37002778:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700277c:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002780:	90000036 	adrp	x22, 37006000 <g_vector_table+0x60>
+    37002784:	910722d3 	add	x19, x22, #0x1c8
+    37002788:	97fffc3a 	bl	37001870 <vPortEnterCritical>
+    3700278c:	f9410660 	ldr	x0, [x19, #520]
+    37002790:	d1000400 	sub	x0, x0, #0x1
+    37002794:	f9010660 	str	x0, [x19, #520]
+    37002798:	f9410660 	ldr	x0, [x19, #520]
+    3700279c:	b50006a0 	cbnz	x0, 37002870 <xTaskResumeAll+0x100>
+    370027a0:	f940b660 	ldr	x0, [x19, #360]
+    370027a4:	b4000660 	cbz	x0, 37002870 <xTaskResumeAll+0x100>
+    370027a8:	f940e260 	ldr	x0, [x19, #448]
+    370027ac:	b4000440 	cbz	x0, 37002834 <xTaskResumeAll+0xc4>
+    370027b0:	a90363f7 	stp	x23, x24, [sp, #48]
+    370027b4:	d2800517 	mov	x23, #0x28                  	// #40
+    370027b8:	d2800038 	mov	x24, #0x1                   	// #1
+    370027bc:	d503201f 	nop
+    370027c0:	f940ee60 	ldr	x0, [x19, #472]
+    370027c4:	f9400c14 	ldr	x20, [x0, #24]
+    370027c8:	91002295 	add	x21, x20, #0x8
+    370027cc:	9100c280 	add	x0, x20, #0x30
+    370027d0:	97fffe4c 	bl	37002100 <uxListRemove>
+    370027d4:	aa1503e0 	mov	x0, x21
+    370027d8:	97fffe4a 	bl	37002100 <uxListRemove>
+    370027dc:	f940fe62 	ldr	x2, [x19, #504]
+    370027e0:	aa1503e1 	mov	x1, x21
+    370027e4:	f9402e80 	ldr	x0, [x20, #88]
+    370027e8:	eb02001f 	cmp	x0, x2
+    370027ec:	54000049 	b.ls	370027f4 <xTaskResumeAll+0x84>  // b.plast
+    370027f0:	f900fe60 	str	x0, [x19, #504]
+    370027f4:	9b174c00 	madd	x0, x0, x23, x19
+    370027f8:	97fffe1e 	bl	37002070 <vListInsertEnd>
+    370027fc:	f940a660 	ldr	x0, [x19, #328]
+    37002800:	f9402e81 	ldr	x1, [x20, #88]
+    37002804:	f9402c00 	ldr	x0, [x0, #88]
+    37002808:	eb00003f 	cmp	x1, x0
+    3700280c:	54000043 	b.cc	37002814 <xTaskResumeAll+0xa4>  // b.lo, b.ul, b.last
+    37002810:	f9011278 	str	x24, [x19, #544]
+    37002814:	f940e260 	ldr	x0, [x19, #448]
+    37002818:	b5fffd40 	cbnz	x0, 370027c0 <xTaskResumeAll+0x50>
+    3700281c:	f940ae60 	ldr	x0, [x19, #344]
+    37002820:	f9400000 	ldr	x0, [x0]
+    37002824:	b5000440 	cbnz	x0, 370028ac <xTaskResumeAll+0x13c>
+    37002828:	a94363f7 	ldp	x23, x24, [sp, #48]
+    3700282c:	92800000 	mov	x0, #0xffffffffffffffff    	// #-1
+    37002830:	f900b260 	str	x0, [x19, #352]
+    37002834:	910722d4 	add	x20, x22, #0x1c8
+    37002838:	f9410e93 	ldr	x19, [x20, #536]
+    3700283c:	b4000153 	cbz	x19, 37002864 <xTaskResumeAll+0xf4>
+    37002840:	d2800035 	mov	x21, #0x1                   	// #1
+    37002844:	d503201f 	nop
+    37002848:	97ffff46 	bl	37002560 <xTaskIncrementTick>
+    3700284c:	b4000040 	cbz	x0, 37002854 <xTaskResumeAll+0xe4>
+    37002850:	f9011295 	str	x21, [x20, #544]
+    37002854:	f1000673 	subs	x19, x19, #0x1
+    37002858:	54ffff81 	b.ne	37002848 <xTaskResumeAll+0xd8>  // b.any
+    3700285c:	910722c0 	add	x0, x22, #0x1c8
+    37002860:	f9010c1f 	str	xzr, [x0, #536]
+    37002864:	910722d6 	add	x22, x22, #0x1c8
+    37002868:	f94112c0 	ldr	x0, [x22, #544]
+    3700286c:	b5000100 	cbnz	x0, 3700288c <xTaskResumeAll+0x11c>
+    37002870:	97fffc0c 	bl	370018a0 <vPortExitCritical>
+    37002874:	d2800013 	mov	x19, #0x0                   	// #0
+    37002878:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700287c:	aa1303e0 	mov	x0, x19
+    37002880:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002884:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37002888:	d65f03c0 	ret
+    3700288c:	d4000001 	svc	#0x0
+    37002890:	d2800033 	mov	x19, #0x1                   	// #1
+    37002894:	97fffc03 	bl	370018a0 <vPortExitCritical>
+    37002898:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700289c:	aa1303e0 	mov	x0, x19
+    370028a0:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370028a4:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370028a8:	d65f03c0 	ret
+    370028ac:	f940ae60 	ldr	x0, [x19, #344]
+    370028b0:	a94363f7 	ldp	x23, x24, [sp, #48]
+    370028b4:	f9400c00 	ldr	x0, [x0, #24]
+    370028b8:	f9400c00 	ldr	x0, [x0, #24]
+    370028bc:	f9400400 	ldr	x0, [x0, #8]
+    370028c0:	f900b260 	str	x0, [x19, #352]
+    370028c4:	17ffffdc 	b	37002834 <xTaskResumeAll+0xc4>
+    370028c8:	d503201f 	nop
+    370028cc:	d503201f 	nop
+
+00000000370028d0 <vTaskDelay>:
+    370028d0:	b5000060 	cbnz	x0, 370028dc <vTaskDelay+0xc>
+    370028d4:	d4000001 	svc	#0x0
+    370028d8:	d65f03c0 	ret
+    370028dc:	90000021 	adrp	x1, 37006000 <g_vector_table+0x60>
+    370028e0:	91072021 	add	x1, x1, #0x1c8
+    370028e4:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    370028e8:	910003fd 	mov	x29, sp
+    370028ec:	f9410422 	ldr	x2, [x1, #520]
+    370028f0:	91000442 	add	x2, x2, #0x1
+    370028f4:	f9010422 	str	x2, [x1, #520]
+    370028f8:	97fffe22 	bl	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+    370028fc:	97ffff9d 	bl	37002770 <xTaskResumeAll>
+    37002900:	b5000040 	cbnz	x0, 37002908 <vTaskDelay+0x38>
+    37002904:	d4000001 	svc	#0x0
+    37002908:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    3700290c:	d65f03c0 	ret
+
+0000000037002910 <vTaskSwitchContext>:
+    37002910:	90000023 	adrp	x3, 37006000 <g_vector_table+0x60>
+    37002914:	91072061 	add	x1, x3, #0x1c8
+    37002918:	f9410420 	ldr	x0, [x1, #520]
+    3700291c:	b4000080 	cbz	x0, 3700292c <vTaskSwitchContext+0x1c>
+    37002920:	d2800020 	mov	x0, #0x1                   	// #1
+    37002924:	f9011020 	str	x0, [x1, #544]
+    37002928:	d65f03c0 	ret
+    3700292c:	f901103f 	str	xzr, [x1, #544]
+    37002930:	d2800504 	mov	x4, #0x28                  	// #40
+    37002934:	f940fc20 	ldr	x0, [x1, #504]
+    37002938:	9b047c02 	mul	x2, x0, x4
+    3700293c:	f8626822 	ldr	x2, [x1, x2]
+    37002940:	b50000c2 	cbnz	x2, 37002958 <vTaskSwitchContext+0x48>
+    37002944:	d503201f 	nop
+    37002948:	d1000400 	sub	x0, x0, #0x1
+    3700294c:	9b047c02 	mul	x2, x0, x4
+    37002950:	f8626822 	ldr	x2, [x1, x2]
+    37002954:	b4ffffa2 	cbz	x2, 37002948 <vTaskSwitchContext+0x38>
+    37002958:	d2800502 	mov	x2, #0x28                  	// #40
+    3700295c:	91072061 	add	x1, x3, #0x1c8
+    37002960:	9b027c02 	mul	x2, x0, x2
+    37002964:	8b020024 	add	x4, x1, x2
+    37002968:	91004042 	add	x2, x2, #0x10
+    3700296c:	8b020021 	add	x1, x1, x2
+    37002970:	f9400482 	ldr	x2, [x4, #8]
+    37002974:	f9400442 	ldr	x2, [x2, #8]
+    37002978:	f9000482 	str	x2, [x4, #8]
+    3700297c:	eb01005f 	cmp	x2, x1
+    37002980:	540000c0 	b.eq	37002998 <vTaskSwitchContext+0x88>  // b.none
+    37002984:	91072063 	add	x3, x3, #0x1c8
+    37002988:	f9400c41 	ldr	x1, [x2, #24]
+    3700298c:	f900a461 	str	x1, [x3, #328]
+    37002990:	f900fc60 	str	x0, [x3, #504]
+    37002994:	d65f03c0 	ret
+    37002998:	f9400442 	ldr	x2, [x2, #8]
+    3700299c:	91072063 	add	x3, x3, #0x1c8
+    370029a0:	f9000482 	str	x2, [x4, #8]
+    370029a4:	f9400c41 	ldr	x1, [x2, #24]
+    370029a8:	f900a461 	str	x1, [x3, #328]
+    370029ac:	f900fc60 	str	x0, [x3, #504]
+    370029b0:	17fffff9 	b	37002994 <vTaskSwitchContext+0x84>
+    370029b4:	d503201f 	nop
+    370029b8:	d503201f 	nop
+    370029bc:	d503201f 	nop
+
+00000000370029c0 <vTaskPlaceOnEventList>:
+    370029c0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370029c4:	90000022 	adrp	x2, 37006000 <g_vector_table+0x60>
+    370029c8:	91072042 	add	x2, x2, #0x1c8
+    370029cc:	910003fd 	mov	x29, sp
+    370029d0:	f9000bf3 	str	x19, [sp, #16]
+    370029d4:	aa0103f3 	mov	x19, x1
+    370029d8:	f940a441 	ldr	x1, [x2, #328]
+    370029dc:	9100c021 	add	x1, x1, #0x30
+    370029e0:	97fffdb0 	bl	370020a0 <vListInsert>
+    370029e4:	aa1303e0 	mov	x0, x19
+    370029e8:	f9400bf3 	ldr	x19, [sp, #16]
+    370029ec:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370029f0:	17fffde4 	b	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+    370029f4:	d503201f 	nop
+    370029f8:	d503201f 	nop
+    370029fc:	d503201f 	nop
+
+0000000037002a00 <vTaskPlaceOnUnorderedEventList>:
+    37002a00:	90000023 	adrp	x3, 37006000 <g_vector_table+0x60>
+    37002a04:	91072063 	add	x3, x3, #0x1c8
+    37002a08:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002a0c:	b2610021 	orr	x1, x1, #0x80000000
+    37002a10:	910003fd 	mov	x29, sp
+    37002a14:	f940a464 	ldr	x4, [x3, #328]
+    37002a18:	f9000bf3 	str	x19, [sp, #16]
+    37002a1c:	aa0203f3 	mov	x19, x2
+    37002a20:	f940a462 	ldr	x2, [x3, #328]
+    37002a24:	f9001881 	str	x1, [x4, #48]
+    37002a28:	9100c041 	add	x1, x2, #0x30
+    37002a2c:	97fffd91 	bl	37002070 <vListInsertEnd>
+    37002a30:	aa1303e0 	mov	x0, x19
+    37002a34:	f9400bf3 	ldr	x19, [sp, #16]
+    37002a38:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002a3c:	17fffdd1 	b	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+
+0000000037002a40 <vTaskPlaceOnEventListRestricted>:
+    37002a40:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002a44:	90000023 	adrp	x3, 37006000 <g_vector_table+0x60>
+    37002a48:	91072063 	add	x3, x3, #0x1c8
+    37002a4c:	910003fd 	mov	x29, sp
+    37002a50:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002a54:	aa0103f3 	mov	x19, x1
+    37002a58:	aa0203f4 	mov	x20, x2
+    37002a5c:	f940a461 	ldr	x1, [x3, #328]
+    37002a60:	9100c021 	add	x1, x1, #0x30
+    37002a64:	97fffd83 	bl	37002070 <vListInsertEnd>
+    37002a68:	f100029f 	cmp	x20, #0x0
+    37002a6c:	da9f0260 	csinv	x0, x19, xzr, eq	// eq = none
+    37002a70:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002a74:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002a78:	17fffdc2 	b	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+    37002a7c:	d503201f 	nop
+
+0000000037002a80 <xTaskRemoveFromEventList>:
+    37002a80:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002a84:	910003fd 	mov	x29, sp
+    37002a88:	f9400c00 	ldr	x0, [x0, #24]
+    37002a8c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002a90:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002a94:	90000033 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37002a98:	91072275 	add	x21, x19, #0x1c8
+    37002a9c:	f9400c14 	ldr	x20, [x0, #24]
+    37002aa0:	9100c296 	add	x22, x20, #0x30
+    37002aa4:	aa1603e0 	mov	x0, x22
+    37002aa8:	97fffd96 	bl	37002100 <uxListRemove>
+    37002aac:	f94106a0 	ldr	x0, [x21, #520]
+    37002ab0:	b5000360 	cbnz	x0, 37002b1c <xTaskRemoveFromEventList+0x9c>
+    37002ab4:	91002296 	add	x22, x20, #0x8
+    37002ab8:	aa1603e0 	mov	x0, x22
+    37002abc:	97fffd91 	bl	37002100 <uxListRemove>
+    37002ac0:	f940fea0 	ldr	x0, [x21, #504]
+    37002ac4:	f9402e82 	ldr	x2, [x20, #88]
+    37002ac8:	eb00005f 	cmp	x2, x0
+    37002acc:	54000308 	b.hi	37002b2c <xTaskRemoveFromEventList+0xac>  // b.pmore
+    37002ad0:	91072260 	add	x0, x19, #0x1c8
+    37002ad4:	d2800503 	mov	x3, #0x28                  	// #40
+    37002ad8:	aa1603e1 	mov	x1, x22
+    37002adc:	9b030040 	madd	x0, x2, x3, x0
+    37002ae0:	97fffd64 	bl	37002070 <vListInsertEnd>
+    37002ae4:	91072273 	add	x19, x19, #0x1c8
+    37002ae8:	d2800000 	mov	x0, #0x0                   	// #0
+    37002aec:	f9402e82 	ldr	x2, [x20, #88]
+    37002af0:	f940a661 	ldr	x1, [x19, #328]
+    37002af4:	f9402c21 	ldr	x1, [x1, #88]
+    37002af8:	eb01005f 	cmp	x2, x1
+    37002afc:	54000089 	b.ls	37002b0c <xTaskRemoveFromEventList+0x8c>  // b.plast
+    37002b00:	d2800021 	mov	x1, #0x1                   	// #1
+    37002b04:	aa0103e0 	mov	x0, x1
+    37002b08:	f9011261 	str	x1, [x19, #544]
+    37002b0c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002b10:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002b14:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002b18:	d65f03c0 	ret
+    37002b1c:	aa1603e1 	mov	x1, x22
+    37002b20:	910702a0 	add	x0, x21, #0x1c0
+    37002b24:	97fffd53 	bl	37002070 <vListInsertEnd>
+    37002b28:	17ffffef 	b	37002ae4 <xTaskRemoveFromEventList+0x64>
+    37002b2c:	f900fea2 	str	x2, [x21, #504]
+    37002b30:	17ffffe8 	b	37002ad0 <xTaskRemoveFromEventList+0x50>
+    37002b34:	d503201f 	nop
+    37002b38:	d503201f 	nop
+    37002b3c:	d503201f 	nop
+
+0000000037002b40 <vTaskRemoveFromUnorderedEventList>:
+    37002b40:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002b44:	b2610021 	orr	x1, x1, #0x80000000
+    37002b48:	910003fd 	mov	x29, sp
+    37002b4c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002b50:	f9400c14 	ldr	x20, [x0, #24]
+    37002b54:	f90013f5 	str	x21, [sp, #32]
+    37002b58:	f9000001 	str	x1, [x0]
+    37002b5c:	91002295 	add	x21, x20, #0x8
+    37002b60:	97fffd68 	bl	37002100 <uxListRemove>
+    37002b64:	aa1503e0 	mov	x0, x21
+    37002b68:	97fffd66 	bl	37002100 <uxListRemove>
+    37002b6c:	90000033 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37002b70:	91072261 	add	x1, x19, #0x1c8
+    37002b74:	f9402e80 	ldr	x0, [x20, #88]
+    37002b78:	f940fc22 	ldr	x2, [x1, #504]
+    37002b7c:	eb02001f 	cmp	x0, x2
+    37002b80:	54000049 	b.ls	37002b88 <vTaskRemoveFromUnorderedEventList+0x48>  // b.plast
+    37002b84:	f900fc20 	str	x0, [x1, #504]
+    37002b88:	91072273 	add	x19, x19, #0x1c8
+    37002b8c:	d2800502 	mov	x2, #0x28                  	// #40
+    37002b90:	aa1503e1 	mov	x1, x21
+    37002b94:	9b024c00 	madd	x0, x0, x2, x19
+    37002b98:	97fffd36 	bl	37002070 <vListInsertEnd>
+    37002b9c:	f940a660 	ldr	x0, [x19, #328]
+    37002ba0:	f9402e81 	ldr	x1, [x20, #88]
+    37002ba4:	f9402c00 	ldr	x0, [x0, #88]
+    37002ba8:	eb00003f 	cmp	x1, x0
+    37002bac:	54000069 	b.ls	37002bb8 <vTaskRemoveFromUnorderedEventList+0x78>  // b.plast
+    37002bb0:	d2800020 	mov	x0, #0x1                   	// #1
+    37002bb4:	f9011260 	str	x0, [x19, #544]
+    37002bb8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002bbc:	f94013f5 	ldr	x21, [sp, #32]
+    37002bc0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002bc4:	d65f03c0 	ret
+    37002bc8:	d503201f 	nop
+    37002bcc:	d503201f 	nop
+
+0000000037002bd0 <vTaskSetTimeOutState>:
+    37002bd0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002bd4:	910003fd 	mov	x29, sp
+    37002bd8:	f9000bf3 	str	x19, [sp, #16]
+    37002bdc:	aa0003f3 	mov	x19, x0
+    37002be0:	97fffb24 	bl	37001870 <vPortEnterCritical>
+    37002be4:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002be8:	91072000 	add	x0, x0, #0x1c8
+    37002bec:	f9410801 	ldr	x1, [x0, #528]
+    37002bf0:	f940a000 	ldr	x0, [x0, #320]
+    37002bf4:	a9000261 	stp	x1, x0, [x19]
+    37002bf8:	f9400bf3 	ldr	x19, [sp, #16]
+    37002bfc:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002c00:	17fffb28 	b	370018a0 <vPortExitCritical>
+    37002c04:	d503201f 	nop
+    37002c08:	d503201f 	nop
+    37002c0c:	d503201f 	nop
+
+0000000037002c10 <vTaskInternalSetTimeOutState>:
+    37002c10:	90000021 	adrp	x1, 37006000 <g_vector_table+0x60>
+    37002c14:	91072021 	add	x1, x1, #0x1c8
+    37002c18:	f9410822 	ldr	x2, [x1, #528]
+    37002c1c:	f940a021 	ldr	x1, [x1, #320]
+    37002c20:	a9000402 	stp	x2, x1, [x0]
+    37002c24:	d65f03c0 	ret
+    37002c28:	d503201f 	nop
+    37002c2c:	d503201f 	nop
+
+0000000037002c30 <xTaskCheckForTimeOut>:
+    37002c30:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002c34:	910003fd 	mov	x29, sp
+    37002c38:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002c3c:	aa0003f3 	mov	x19, x0
+    37002c40:	aa0103f4 	mov	x20, x1
+    37002c44:	f90013f5 	str	x21, [sp, #32]
+    37002c48:	97fffb0a 	bl	37001870 <vPortEnterCritical>
+    37002c4c:	a9400a64 	ldp	x4, x2, [x19]
+    37002c50:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002c54:	91072000 	add	x0, x0, #0x1c8
+    37002c58:	f940a003 	ldr	x3, [x0, #320]
+    37002c5c:	f9410801 	ldr	x1, [x0, #528]
+    37002c60:	eb01009f 	cmp	x4, x1
+    37002c64:	fa431042 	ccmp	x2, x3, #0x2, ne	// ne = any
+    37002c68:	54000269 	b.ls	37002cb4 <xTaskCheckForTimeOut+0x84>  // b.plast
+    37002c6c:	f9400281 	ldr	x1, [x20]
+    37002c70:	cb020064 	sub	x4, x3, x2
+    37002c74:	eb04003f 	cmp	x1, x4
+    37002c78:	540001c9 	b.ls	37002cb0 <xTaskCheckForTimeOut+0x80>  // b.plast
+    37002c7c:	cb030021 	sub	x1, x1, x3
+    37002c80:	d2800015 	mov	x21, #0x0                   	// #0
+    37002c84:	f9410803 	ldr	x3, [x0, #528]
+    37002c88:	8b020021 	add	x1, x1, x2
+    37002c8c:	f940a000 	ldr	x0, [x0, #320]
+    37002c90:	f9000281 	str	x1, [x20]
+    37002c94:	a9000263 	stp	x3, x0, [x19]
+    37002c98:	97fffb02 	bl	370018a0 <vPortExitCritical>
+    37002c9c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002ca0:	aa1503e0 	mov	x0, x21
+    37002ca4:	f94013f5 	ldr	x21, [sp, #32]
+    37002ca8:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002cac:	d65f03c0 	ret
+    37002cb0:	f900029f 	str	xzr, [x20]
+    37002cb4:	97fffafb 	bl	370018a0 <vPortExitCritical>
+    37002cb8:	d2800035 	mov	x21, #0x1                   	// #1
+    37002cbc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002cc0:	aa1503e0 	mov	x0, x21
+    37002cc4:	f94013f5 	ldr	x21, [sp, #32]
+    37002cc8:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002ccc:	d65f03c0 	ret
+
+0000000037002cd0 <vTaskMissedYield>:
+    37002cd0:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002cd4:	91072000 	add	x0, x0, #0x1c8
+    37002cd8:	d2800021 	mov	x1, #0x1                   	// #1
+    37002cdc:	f9011001 	str	x1, [x0, #544]
+    37002ce0:	d65f03c0 	ret
+    37002ce4:	d503201f 	nop
+    37002ce8:	d503201f 	nop
+    37002cec:	d503201f 	nop
+
+0000000037002cf0 <xTaskGetCurrentTaskHandle>:
+    37002cf0:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002cf4:	91072000 	add	x0, x0, #0x1c8
+    37002cf8:	f940a400 	ldr	x0, [x0, #328]
+    37002cfc:	d65f03c0 	ret
+
+0000000037002d00 <xTaskGetSchedulerState>:
+    37002d00:	90000021 	adrp	x1, 37006000 <g_vector_table+0x60>
+    37002d04:	91072021 	add	x1, x1, #0x1c8
+    37002d08:	d2800020 	mov	x0, #0x1                   	// #1
+    37002d0c:	f940f422 	ldr	x2, [x1, #488]
+    37002d10:	b40000a2 	cbz	x2, 37002d24 <xTaskGetSchedulerState+0x24>
+    37002d14:	f9410420 	ldr	x0, [x1, #520]
+    37002d18:	f100001f 	cmp	x0, #0x0
+    37002d1c:	9a9f17e0 	cset	x0, eq	// eq = none
+    37002d20:	8b000000 	add	x0, x0, x0
+    37002d24:	d65f03c0 	ret
+    37002d28:	d503201f 	nop
+    37002d2c:	d503201f 	nop
+
+0000000037002d30 <xTaskPriorityInherit>:
+    37002d30:	b4000460 	cbz	x0, 37002dbc <xTaskPriorityInherit+0x8c>
+    37002d34:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002d38:	910003fd 	mov	x29, sp
+    37002d3c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002d40:	90000034 	adrp	x20, 37006000 <g_vector_table+0x60>
+    37002d44:	91072281 	add	x1, x20, #0x1c8
+    37002d48:	aa0003f3 	mov	x19, x0
+    37002d4c:	f9402c00 	ldr	x0, [x0, #88]
+    37002d50:	f940a422 	ldr	x2, [x1, #328]
+    37002d54:	f9402c42 	ldr	x2, [x2, #88]
+    37002d58:	eb02001f 	cmp	x0, x2
+    37002d5c:	54000123 	b.cc	37002d80 <xTaskPriorityInherit+0x50>  // b.lo, b.ul, b.last
+    37002d60:	f940a420 	ldr	x0, [x1, #328]
+    37002d64:	f9403e61 	ldr	x1, [x19, #120]
+    37002d68:	f9402c00 	ldr	x0, [x0, #88]
+    37002d6c:	eb00003f 	cmp	x1, x0
+    37002d70:	9a9f27e0 	cset	x0, cc	// cc = lo, ul, last
+    37002d74:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002d78:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002d7c:	d65f03c0 	ret
+    37002d80:	f9401a62 	ldr	x2, [x19, #48]
+    37002d84:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002d88:	36f801e2 	tbz	w2, #31, 37002dc4 <xTaskPriorityInherit+0x94>
+    37002d8c:	91072295 	add	x21, x20, #0x1c8
+    37002d90:	d2800502 	mov	x2, #0x28                  	// #40
+    37002d94:	f9401661 	ldr	x1, [x19, #40]
+    37002d98:	9b025400 	madd	x0, x0, x2, x21
+    37002d9c:	eb00003f 	cmp	x1, x0
+    37002da0:	540001e0 	b.eq	37002ddc <xTaskPriorityInherit+0xac>  // b.none
+    37002da4:	f940a6a0 	ldr	x0, [x21, #328]
+    37002da8:	f9402c00 	ldr	x0, [x0, #88]
+    37002dac:	f9002e60 	str	x0, [x19, #88]
+    37002db0:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002db4:	d2800020 	mov	x0, #0x1                   	// #1
+    37002db8:	17ffffef 	b	37002d74 <xTaskPriorityInherit+0x44>
+    37002dbc:	d2800000 	mov	x0, #0x0                   	// #0
+    37002dc0:	d65f03c0 	ret
+    37002dc4:	f940a422 	ldr	x2, [x1, #328]
+    37002dc8:	d2800101 	mov	x1, #0x8                   	// #8
+    37002dcc:	f9402c42 	ldr	x2, [x2, #88]
+    37002dd0:	cb020021 	sub	x1, x1, x2
+    37002dd4:	f9001a61 	str	x1, [x19, #48]
+    37002dd8:	17ffffed 	b	37002d8c <xTaskPriorityInherit+0x5c>
+    37002ddc:	91002276 	add	x22, x19, #0x8
+    37002de0:	aa1603e0 	mov	x0, x22
+    37002de4:	97fffcc7 	bl	37002100 <uxListRemove>
+    37002de8:	f940a6a0 	ldr	x0, [x21, #328]
+    37002dec:	f940fea1 	ldr	x1, [x21, #504]
+    37002df0:	f9402c00 	ldr	x0, [x0, #88]
+    37002df4:	f9002e60 	str	x0, [x19, #88]
+    37002df8:	eb01001f 	cmp	x0, x1
+    37002dfc:	54000049 	b.ls	37002e04 <xTaskPriorityInherit+0xd4>  // b.plast
+    37002e00:	f900fea0 	str	x0, [x21, #504]
+    37002e04:	91072294 	add	x20, x20, #0x1c8
+    37002e08:	d2800502 	mov	x2, #0x28                  	// #40
+    37002e0c:	aa1603e1 	mov	x1, x22
+    37002e10:	9b025000 	madd	x0, x0, x2, x20
+    37002e14:	97fffc97 	bl	37002070 <vListInsertEnd>
+    37002e18:	17ffffe6 	b	37002db0 <xTaskPriorityInherit+0x80>
+    37002e1c:	d503201f 	nop
+
+0000000037002e20 <xTaskPriorityDisinherit>:
+    37002e20:	b40001e0 	cbz	x0, 37002e5c <xTaskPriorityDisinherit+0x3c>
+    37002e24:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37002e28:	910003fd 	mov	x29, sp
+    37002e2c:	f9402c02 	ldr	x2, [x0, #88]
+    37002e30:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002e34:	aa0003f3 	mov	x19, x0
+    37002e38:	a9478001 	ldp	x1, x0, [x0, #120]
+    37002e3c:	f1000400 	subs	x0, x0, #0x1
+    37002e40:	f9004260 	str	x0, [x19, #128]
+    37002e44:	fa410044 	ccmp	x2, x1, #0x4, eq	// eq = none
+    37002e48:	d2800000 	mov	x0, #0x0                   	// #0
+    37002e4c:	540000c1 	b.ne	37002e64 <xTaskPriorityDisinherit+0x44>  // b.any
+    37002e50:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002e54:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002e58:	d65f03c0 	ret
+    37002e5c:	d2800000 	mov	x0, #0x0                   	// #0
+    37002e60:	d65f03c0 	ret
+    37002e64:	91002274 	add	x20, x19, #0x8
+    37002e68:	aa1403e0 	mov	x0, x20
+    37002e6c:	97fffca5 	bl	37002100 <uxListRemove>
+    37002e70:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002e74:	91072001 	add	x1, x0, #0x1c8
+    37002e78:	f9403e62 	ldr	x2, [x19, #120]
+    37002e7c:	d2800103 	mov	x3, #0x8                   	// #8
+    37002e80:	f940fc24 	ldr	x4, [x1, #504]
+    37002e84:	cb020063 	sub	x3, x3, x2
+    37002e88:	f9001a63 	str	x3, [x19, #48]
+    37002e8c:	f9002e62 	str	x2, [x19, #88]
+    37002e90:	eb04005f 	cmp	x2, x4
+    37002e94:	54000049 	b.ls	37002e9c <xTaskPriorityDisinherit+0x7c>  // b.plast
+    37002e98:	f900fc22 	str	x2, [x1, #504]
+    37002e9c:	91072000 	add	x0, x0, #0x1c8
+    37002ea0:	d2800503 	mov	x3, #0x28                  	// #40
+    37002ea4:	aa1403e1 	mov	x1, x20
+    37002ea8:	9b030040 	madd	x0, x2, x3, x0
+    37002eac:	97fffc71 	bl	37002070 <vListInsertEnd>
+    37002eb0:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002eb4:	d2800020 	mov	x0, #0x1                   	// #1
+    37002eb8:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37002ebc:	d65f03c0 	ret
+
+0000000037002ec0 <vTaskPriorityDisinheritAfterTimeout>:
+    37002ec0:	b4000220 	cbz	x0, 37002f04 <vTaskPriorityDisinheritAfterTimeout+0x44>
+    37002ec4:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002ec8:	910003fd 	mov	x29, sp
+    37002ecc:	f9402c02 	ldr	x2, [x0, #88]
+    37002ed0:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002ed4:	aa0003f3 	mov	x19, x0
+    37002ed8:	f9403c00 	ldr	x0, [x0, #120]
+    37002edc:	eb01001f 	cmp	x0, x1
+    37002ee0:	9a812000 	csel	x0, x0, x1, cs	// cs = hs, nlast
+    37002ee4:	eb00005f 	cmp	x2, x0
+    37002ee8:	54000080 	b.eq	37002ef8 <vTaskPriorityDisinheritAfterTimeout+0x38>  // b.none
+    37002eec:	f9404261 	ldr	x1, [x19, #128]
+    37002ef0:	f100043f 	cmp	x1, #0x1
+    37002ef4:	540000a0 	b.eq	37002f08 <vTaskPriorityDisinheritAfterTimeout+0x48>  // b.none
+    37002ef8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002efc:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002f00:	d65f03c0 	ret
+    37002f04:	d65f03c0 	ret
+    37002f08:	f9401a61 	ldr	x1, [x19, #48]
+    37002f0c:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37002f10:	f9002e60 	str	x0, [x19, #88]
+    37002f14:	37f80081 	tbnz	w1, #31, 37002f24 <vTaskPriorityDisinheritAfterTimeout+0x64>
+    37002f18:	d2800101 	mov	x1, #0x8                   	// #8
+    37002f1c:	cb000020 	sub	x0, x1, x0
+    37002f20:	f9001a60 	str	x0, [x19, #48]
+    37002f24:	90000034 	adrp	x20, 37006000 <g_vector_table+0x60>
+    37002f28:	91072295 	add	x21, x20, #0x1c8
+    37002f2c:	d2800501 	mov	x1, #0x28                  	// #40
+    37002f30:	f9401660 	ldr	x0, [x19, #40]
+    37002f34:	9b015442 	madd	x2, x2, x1, x21
+    37002f38:	eb02001f 	cmp	x0, x2
+    37002f3c:	540000a0 	b.eq	37002f50 <vTaskPriorityDisinheritAfterTimeout+0x90>  // b.none
+    37002f40:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002f44:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002f48:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002f4c:	d65f03c0 	ret
+    37002f50:	91002276 	add	x22, x19, #0x8
+    37002f54:	aa1603e0 	mov	x0, x22
+    37002f58:	97fffc6a 	bl	37002100 <uxListRemove>
+    37002f5c:	f940fea1 	ldr	x1, [x21, #504]
+    37002f60:	f9402e60 	ldr	x0, [x19, #88]
+    37002f64:	eb01001f 	cmp	x0, x1
+    37002f68:	54000049 	b.ls	37002f70 <vTaskPriorityDisinheritAfterTimeout+0xb0>  // b.plast
+    37002f6c:	f900fea0 	str	x0, [x21, #504]
+    37002f70:	91072294 	add	x20, x20, #0x1c8
+    37002f74:	d2800502 	mov	x2, #0x28                  	// #40
+    37002f78:	aa1603e1 	mov	x1, x22
+    37002f7c:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37002f80:	9b025000 	madd	x0, x0, x2, x20
+    37002f84:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37002f88:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37002f8c:	17fffc39 	b	37002070 <vListInsertEnd>
+
+0000000037002f90 <uxTaskResetEventItemValue>:
+    37002f90:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002f94:	91072000 	add	x0, x0, #0x1c8
+    37002f98:	d2800101 	mov	x1, #0x8                   	// #8
+    37002f9c:	f940a404 	ldr	x4, [x0, #328]
+    37002fa0:	f940a403 	ldr	x3, [x0, #328]
+    37002fa4:	f940a402 	ldr	x2, [x0, #328]
+    37002fa8:	f9402c63 	ldr	x3, [x3, #88]
+    37002fac:	f9401880 	ldr	x0, [x4, #48]
+    37002fb0:	cb030021 	sub	x1, x1, x3
+    37002fb4:	f9001841 	str	x1, [x2, #48]
+    37002fb8:	d65f03c0 	ret
+    37002fbc:	d503201f 	nop
+
+0000000037002fc0 <pvTaskIncrementMutexHeldCount>:
+    37002fc0:	90000020 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37002fc4:	91072001 	add	x1, x0, #0x1c8
+    37002fc8:	f940a422 	ldr	x2, [x1, #328]
+    37002fcc:	b40000a2 	cbz	x2, 37002fe0 <pvTaskIncrementMutexHeldCount+0x20>
+    37002fd0:	f940a422 	ldr	x2, [x1, #328]
+    37002fd4:	f9404041 	ldr	x1, [x2, #128]
+    37002fd8:	91000421 	add	x1, x1, #0x1
+    37002fdc:	f9004041 	str	x1, [x2, #128]
+    37002fe0:	91072000 	add	x0, x0, #0x1c8
+    37002fe4:	f940a400 	ldr	x0, [x0, #328]
+    37002fe8:	d65f03c0 	ret
+    37002fec:	d503201f 	nop
+
+0000000037002ff0 <ulTaskNotifyTake>:
+    37002ff0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37002ff4:	910003fd 	mov	x29, sp
+    37002ff8:	a90153f3 	stp	x19, x20, [sp, #16]
+    37002ffc:	aa0103f4 	mov	x20, x1
+    37003000:	f90013f5 	str	x21, [sp, #32]
+    37003004:	aa0003f5 	mov	x21, x0
+    37003008:	97fffa1a 	bl	37001870 <vPortEnterCritical>
+    3700300c:	f0000013 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37003010:	91072261 	add	x1, x19, #0x1c8
+    37003014:	f940a422 	ldr	x2, [x1, #328]
+    37003018:	b9408842 	ldr	w2, [x2, #136]
+    3700301c:	350000a2 	cbnz	w2, 37003030 <ulTaskNotifyTake+0x40>
+    37003020:	f940a420 	ldr	x0, [x1, #328]
+    37003024:	52800021 	mov	w1, #0x1                   	// #1
+    37003028:	39023001 	strb	w1, [x0, #140]
+    3700302c:	b50002d4 	cbnz	x20, 37003084 <ulTaskNotifyTake+0x94>
+    37003030:	97fffa1c 	bl	370018a0 <vPortExitCritical>
+    37003034:	97fffa0f 	bl	37001870 <vPortEnterCritical>
+    37003038:	91072261 	add	x1, x19, #0x1c8
+    3700303c:	f940a422 	ldr	x2, [x1, #328]
+    37003040:	b9408854 	ldr	w20, [x2, #136]
+    37003044:	34000094 	cbz	w20, 37003054 <ulTaskNotifyTake+0x64>
+    37003048:	f940a420 	ldr	x0, [x1, #328]
+    3700304c:	b4000175 	cbz	x21, 37003078 <ulTaskNotifyTake+0x88>
+    37003050:	b900881f 	str	wzr, [x0, #136]
+    37003054:	91072273 	add	x19, x19, #0x1c8
+    37003058:	f940a660 	ldr	x0, [x19, #328]
+    3700305c:	3902301f 	strb	wzr, [x0, #140]
+    37003060:	97fffa10 	bl	370018a0 <vPortExitCritical>
+    37003064:	f94013f5 	ldr	x21, [sp, #32]
+    37003068:	2a1403e0 	mov	w0, w20
+    3700306c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003070:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37003074:	d65f03c0 	ret
+    37003078:	51000681 	sub	w1, w20, #0x1
+    3700307c:	b9008801 	str	w1, [x0, #136]
+    37003080:	17fffff5 	b	37003054 <ulTaskNotifyTake+0x64>
+    37003084:	aa1403e0 	mov	x0, x20
+    37003088:	97fffc3e 	bl	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+    3700308c:	d4000001 	svc	#0x0
+    37003090:	17ffffe8 	b	37003030 <ulTaskNotifyTake+0x40>
+    37003094:	d503201f 	nop
+    37003098:	d503201f 	nop
+    3700309c:	d503201f 	nop
+
+00000000370030a0 <xTaskNotifyWait>:
+    370030a0:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    370030a4:	910003fd 	mov	x29, sp
+    370030a8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370030ac:	2a0003f4 	mov	w20, w0
+    370030b0:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370030b4:	2a0103f6 	mov	w22, w1
+    370030b8:	aa0203f5 	mov	x21, x2
+    370030bc:	f9001bf7 	str	x23, [sp, #48]
+    370030c0:	aa0303f7 	mov	x23, x3
+    370030c4:	97fff9eb 	bl	37001870 <vPortEnterCritical>
+    370030c8:	f0000013 	adrp	x19, 37006000 <g_vector_table+0x60>
+    370030cc:	91072265 	add	x5, x19, #0x1c8
+    370030d0:	f940a4a1 	ldr	x1, [x5, #328]
+    370030d4:	39423024 	ldrb	w4, [x1, #140]
+    370030d8:	12001c84 	and	w4, w4, #0xff
+    370030dc:	7100089f 	cmp	w4, #0x2
+    370030e0:	54000120 	b.eq	37003104 <xTaskNotifyWait+0x64>  // b.none
+    370030e4:	f940a4a0 	ldr	x0, [x5, #328]
+    370030e8:	52800021 	mov	w1, #0x1                   	// #1
+    370030ec:	b9408802 	ldr	w2, [x0, #136]
+    370030f0:	0a340054 	bic	w20, w2, w20
+    370030f4:	b9008814 	str	w20, [x0, #136]
+    370030f8:	f940a4a0 	ldr	x0, [x5, #328]
+    370030fc:	39023001 	strb	w1, [x0, #140]
+    37003100:	b50003d7 	cbnz	x23, 37003178 <xTaskNotifyWait+0xd8>
+    37003104:	97fff9e7 	bl	370018a0 <vPortExitCritical>
+    37003108:	97fff9da 	bl	37001870 <vPortEnterCritical>
+    3700310c:	b40000b5 	cbz	x21, 37003120 <xTaskNotifyWait+0x80>
+    37003110:	91072260 	add	x0, x19, #0x1c8
+    37003114:	f940a400 	ldr	x0, [x0, #328]
+    37003118:	b9408800 	ldr	w0, [x0, #136]
+    3700311c:	b90002a0 	str	w0, [x21]
+    37003120:	91072260 	add	x0, x19, #0x1c8
+    37003124:	d2800014 	mov	x20, #0x0                   	// #0
+    37003128:	f940a401 	ldr	x1, [x0, #328]
+    3700312c:	39423022 	ldrb	w2, [x1, #140]
+    37003130:	12001c42 	and	w2, w2, #0xff
+    37003134:	7100085f 	cmp	w2, #0x2
+    37003138:	540000c1 	b.ne	37003150 <xTaskNotifyWait+0xb0>  // b.any
+    3700313c:	f940a400 	ldr	x0, [x0, #328]
+    37003140:	d2800034 	mov	x20, #0x1                   	// #1
+    37003144:	b9408801 	ldr	w1, [x0, #136]
+    37003148:	0a360036 	bic	w22, w1, w22
+    3700314c:	b9008816 	str	w22, [x0, #136]
+    37003150:	91072273 	add	x19, x19, #0x1c8
+    37003154:	f940a660 	ldr	x0, [x19, #328]
+    37003158:	3902301f 	strb	wzr, [x0, #140]
+    3700315c:	97fff9d1 	bl	370018a0 <vPortExitCritical>
+    37003160:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003164:	aa1403e0 	mov	x0, x20
+    37003168:	a94153f3 	ldp	x19, x20, [sp, #16]
+    3700316c:	f9401bf7 	ldr	x23, [sp, #48]
+    37003170:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37003174:	d65f03c0 	ret
+    37003178:	aa1703e0 	mov	x0, x23
+    3700317c:	97fffc01 	bl	37002180 <prvAddCurrentTaskToDelayedList.isra.0>
+    37003180:	d4000001 	svc	#0x0
+    37003184:	17ffffe0 	b	37003104 <xTaskNotifyWait+0x64>
+    37003188:	d503201f 	nop
+    3700318c:	d503201f 	nop
+
+0000000037003190 <xTaskGenericNotify>:
+    37003190:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37003194:	910003fd 	mov	x29, sp
+    37003198:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700319c:	aa0003f3 	mov	x19, x0
+    370031a0:	2a0203f4 	mov	w20, w2
+    370031a4:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370031a8:	aa0303f5 	mov	x21, x3
+    370031ac:	2a0103f6 	mov	w22, w1
+    370031b0:	97fff9b0 	bl	37001870 <vPortEnterCritical>
+    370031b4:	b4000075 	cbz	x21, 370031c0 <xTaskGenericNotify+0x30>
+    370031b8:	b9408a60 	ldr	w0, [x19, #136]
+    370031bc:	b90002a0 	str	w0, [x21]
+    370031c0:	39423260 	ldrb	w0, [x19, #140]
+    370031c4:	52800042 	mov	w2, #0x2                   	// #2
+    370031c8:	39023262 	strb	w2, [x19, #140]
+    370031cc:	71000e9f 	cmp	w20, #0x3
+    370031d0:	12001c00 	and	w0, w0, #0xff
+    370031d4:	540002e0 	b.eq	37003230 <xTaskGenericNotify+0xa0>  // b.none
+    370031d8:	54000228 	b.hi	3700321c <xTaskGenericNotify+0x8c>  // b.pmore
+    370031dc:	7100069f 	cmp	w20, #0x1
+    370031e0:	540005c0 	b.eq	37003298 <xTaskGenericNotify+0x108>  // b.none
+    370031e4:	71000a9f 	cmp	w20, #0x2
+    370031e8:	54000081 	b.ne	370031f8 <xTaskGenericNotify+0x68>  // b.any
+    370031ec:	b9408a61 	ldr	w1, [x19, #136]
+    370031f0:	11000421 	add	w1, w1, #0x1
+    370031f4:	b9008a61 	str	w1, [x19, #136]
+    370031f8:	7100041f 	cmp	w0, #0x1
+    370031fc:	54000200 	b.eq	3700323c <xTaskGenericNotify+0xac>  // b.none
+    37003200:	d2800034 	mov	x20, #0x1                   	// #1
+    37003204:	97fff9a7 	bl	370018a0 <vPortExitCritical>
+    37003208:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700320c:	aa1403e0 	mov	x0, x20
+    37003210:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003214:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37003218:	d65f03c0 	ret
+    3700321c:	7100129f 	cmp	w20, #0x4
+    37003220:	54fffec1 	b.ne	370031f8 <xTaskGenericNotify+0x68>  // b.any
+    37003224:	7100081f 	cmp	w0, #0x2
+    37003228:	d2800014 	mov	x20, #0x0                   	// #0
+    3700322c:	54fffec0 	b.eq	37003204 <xTaskGenericNotify+0x74>  // b.none
+    37003230:	b9008a76 	str	w22, [x19, #136]
+    37003234:	7100041f 	cmp	w0, #0x1
+    37003238:	54fffe41 	b.ne	37003200 <xTaskGenericNotify+0x70>  // b.any
+    3700323c:	91002275 	add	x21, x19, #0x8
+    37003240:	aa1503e0 	mov	x0, x21
+    37003244:	97fffbaf 	bl	37002100 <uxListRemove>
+    37003248:	f0000014 	adrp	x20, 37006000 <g_vector_table+0x60>
+    3700324c:	91072281 	add	x1, x20, #0x1c8
+    37003250:	f9402e60 	ldr	x0, [x19, #88]
+    37003254:	f940fc22 	ldr	x2, [x1, #504]
+    37003258:	eb02001f 	cmp	x0, x2
+    3700325c:	54000049 	b.ls	37003264 <xTaskGenericNotify+0xd4>  // b.plast
+    37003260:	f900fc20 	str	x0, [x1, #504]
+    37003264:	91072294 	add	x20, x20, #0x1c8
+    37003268:	d2800502 	mov	x2, #0x28                  	// #40
+    3700326c:	aa1503e1 	mov	x1, x21
+    37003270:	9b025000 	madd	x0, x0, x2, x20
+    37003274:	97fffb7f 	bl	37002070 <vListInsertEnd>
+    37003278:	f940a680 	ldr	x0, [x20, #328]
+    3700327c:	f9402e61 	ldr	x1, [x19, #88]
+    37003280:	f9402c00 	ldr	x0, [x0, #88]
+    37003284:	eb00003f 	cmp	x1, x0
+    37003288:	54fffbc9 	b.ls	37003200 <xTaskGenericNotify+0x70>  // b.plast
+    3700328c:	d4000001 	svc	#0x0
+    37003290:	d2800034 	mov	x20, #0x1                   	// #1
+    37003294:	17ffffdc 	b	37003204 <xTaskGenericNotify+0x74>
+    37003298:	b9408a61 	ldr	w1, [x19, #136]
+    3700329c:	2a160021 	orr	w1, w1, w22
+    370032a0:	b9008a61 	str	w1, [x19, #136]
+    370032a4:	17ffffd5 	b	370031f8 <xTaskGenericNotify+0x68>
+    370032a8:	d503201f 	nop
+    370032ac:	d503201f 	nop
+
+00000000370032b0 <xTaskGenericNotifyFromISR>:
+    370032b0:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    370032b4:	910003fd 	mov	x29, sp
+    370032b8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370032bc:	aa0003f3 	mov	x19, x0
+    370032c0:	aa0403f4 	mov	x20, x4
+    370032c4:	b4000063 	cbz	x3, 370032d0 <xTaskGenericNotifyFromISR+0x20>
+    370032c8:	b9408800 	ldr	w0, [x0, #136]
+    370032cc:	b9000060 	str	w0, [x3]
+    370032d0:	39423263 	ldrb	w3, [x19, #140]
+    370032d4:	52800040 	mov	w0, #0x2                   	// #2
+    370032d8:	39023260 	strb	w0, [x19, #140]
+    370032dc:	71000c5f 	cmp	w2, #0x3
+    370032e0:	12001c63 	and	w3, w3, #0xff
+    370032e4:	54000280 	b.eq	37003334 <xTaskGenericNotifyFromISR+0x84>  // b.none
+    370032e8:	540001c8 	b.hi	37003320 <xTaskGenericNotifyFromISR+0x70>  // b.pmore
+    370032ec:	7100045f 	cmp	w2, #0x1
+    370032f0:	54000500 	b.eq	37003390 <xTaskGenericNotifyFromISR+0xe0>  // b.none
+    370032f4:	7100085f 	cmp	w2, #0x2
+    370032f8:	54000081 	b.ne	37003308 <xTaskGenericNotifyFromISR+0x58>  // b.any
+    370032fc:	b9408a60 	ldr	w0, [x19, #136]
+    37003300:	11000400 	add	w0, w0, #0x1
+    37003304:	b9008a60 	str	w0, [x19, #136]
+    37003308:	7100047f 	cmp	w3, #0x1
+    3700330c:	540001a0 	b.eq	37003340 <xTaskGenericNotifyFromISR+0x90>  // b.none
+    37003310:	d2800020 	mov	x0, #0x1                   	// #1
+    37003314:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003318:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    3700331c:	d65f03c0 	ret
+    37003320:	7100105f 	cmp	w2, #0x4
+    37003324:	54ffff21 	b.ne	37003308 <xTaskGenericNotifyFromISR+0x58>  // b.any
+    37003328:	7100087f 	cmp	w3, #0x2
+    3700332c:	d2800000 	mov	x0, #0x0                   	// #0
+    37003330:	54ffff20 	b.eq	37003314 <xTaskGenericNotifyFromISR+0x64>  // b.none
+    37003334:	b9008a61 	str	w1, [x19, #136]
+    37003338:	7100047f 	cmp	w3, #0x1
+    3700333c:	54fffea1 	b.ne	37003310 <xTaskGenericNotifyFromISR+0x60>  // b.any
+    37003340:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37003344:	f0000015 	adrp	x21, 37006000 <g_vector_table+0x60>
+    37003348:	910722b6 	add	x22, x21, #0x1c8
+    3700334c:	f94106c0 	ldr	x0, [x22, #520]
+    37003350:	b4000280 	cbz	x0, 370033a0 <xTaskGenericNotifyFromISR+0xf0>
+    37003354:	910722b5 	add	x21, x21, #0x1c8
+    37003358:	910702c0 	add	x0, x22, #0x1c0
+    3700335c:	9100c261 	add	x1, x19, #0x30
+    37003360:	97fffb44 	bl	37002070 <vListInsertEnd>
+    37003364:	f9402e61 	ldr	x1, [x19, #88]
+    37003368:	f940a6a0 	ldr	x0, [x21, #328]
+    3700336c:	f9402c00 	ldr	x0, [x0, #88]
+    37003370:	eb00003f 	cmp	x1, x0
+    37003374:	54000409 	b.ls	370033f4 <xTaskGenericNotifyFromISR+0x144>  // b.plast
+    37003378:	d2800020 	mov	x0, #0x1                   	// #1
+    3700337c:	b4000434 	cbz	x20, 37003400 <xTaskGenericNotifyFromISR+0x150>
+    37003380:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003384:	f9000280 	str	x0, [x20]
+    37003388:	d2800020 	mov	x0, #0x1                   	// #1
+    3700338c:	17ffffe2 	b	37003314 <xTaskGenericNotifyFromISR+0x64>
+    37003390:	b9408a60 	ldr	w0, [x19, #136]
+    37003394:	2a010000 	orr	w0, w0, w1
+    37003398:	b9008a60 	str	w0, [x19, #136]
+    3700339c:	17ffffdb 	b	37003308 <xTaskGenericNotifyFromISR+0x58>
+    370033a0:	f9001bf7 	str	x23, [sp, #48]
+    370033a4:	91002277 	add	x23, x19, #0x8
+    370033a8:	aa1703e0 	mov	x0, x23
+    370033ac:	97fffb55 	bl	37002100 <uxListRemove>
+    370033b0:	f940fec0 	ldr	x0, [x22, #504]
+    370033b4:	f9402e62 	ldr	x2, [x19, #88]
+    370033b8:	eb00005f 	cmp	x2, x0
+    370033bc:	54000049 	b.ls	370033c4 <xTaskGenericNotifyFromISR+0x114>  // b.plast
+    370033c0:	f900fec2 	str	x2, [x22, #504]
+    370033c4:	910722a0 	add	x0, x21, #0x1c8
+    370033c8:	d2800503 	mov	x3, #0x28                  	// #40
+    370033cc:	910722b5 	add	x21, x21, #0x1c8
+    370033d0:	aa1703e1 	mov	x1, x23
+    370033d4:	9b030040 	madd	x0, x2, x3, x0
+    370033d8:	97fffb26 	bl	37002070 <vListInsertEnd>
+    370033dc:	f940a6a0 	ldr	x0, [x21, #328]
+    370033e0:	f9402e61 	ldr	x1, [x19, #88]
+    370033e4:	f9402c00 	ldr	x0, [x0, #88]
+    370033e8:	f9401bf7 	ldr	x23, [sp, #48]
+    370033ec:	eb00003f 	cmp	x1, x0
+    370033f0:	54fffc48 	b.hi	37003378 <xTaskGenericNotifyFromISR+0xc8>  // b.pmore
+    370033f4:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    370033f8:	d2800020 	mov	x0, #0x1                   	// #1
+    370033fc:	17ffffc6 	b	37003314 <xTaskGenericNotifyFromISR+0x64>
+    37003400:	f90112a0 	str	x0, [x21, #544]
+    37003404:	d2800020 	mov	x0, #0x1                   	// #1
+    37003408:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700340c:	17ffffc2 	b	37003314 <xTaskGenericNotifyFromISR+0x64>
+
+0000000037003410 <vTaskNotifyGiveFromISR>:
+    37003410:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    37003414:	52800043 	mov	w3, #0x2                   	// #2
+    37003418:	910003fd 	mov	x29, sp
+    3700341c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003420:	aa0003f3 	mov	x19, x0
+    37003424:	39423002 	ldrb	w2, [x0, #140]
+    37003428:	39023003 	strb	w3, [x0, #140]
+    3700342c:	12001c42 	and	w2, w2, #0xff
+    37003430:	b9408800 	ldr	w0, [x0, #136]
+    37003434:	7100045f 	cmp	w2, #0x1
+    37003438:	11000400 	add	w0, w0, #0x1
+    3700343c:	b9008a60 	str	w0, [x19, #136]
+    37003440:	54000080 	b.eq	37003450 <vTaskNotifyGiveFromISR+0x40>  // b.none
+    37003444:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003448:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    3700344c:	d65f03c0 	ret
+    37003450:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37003454:	f0000015 	adrp	x21, 37006000 <g_vector_table+0x60>
+    37003458:	910722b6 	add	x22, x21, #0x1c8
+    3700345c:	aa0103f4 	mov	x20, x1
+    37003460:	f94106c0 	ldr	x0, [x22, #520]
+    37003464:	b4000220 	cbz	x0, 370034a8 <vTaskNotifyGiveFromISR+0x98>
+    37003468:	910722b5 	add	x21, x21, #0x1c8
+    3700346c:	910702c0 	add	x0, x22, #0x1c0
+    37003470:	9100c261 	add	x1, x19, #0x30
+    37003474:	97fffaff 	bl	37002070 <vListInsertEnd>
+    37003478:	f9402e61 	ldr	x1, [x19, #88]
+    3700347c:	f940a6a0 	ldr	x0, [x21, #328]
+    37003480:	f9402c00 	ldr	x0, [x0, #88]
+    37003484:	eb00003f 	cmp	x1, x0
+    37003488:	540003a9 	b.ls	370034fc <vTaskNotifyGiveFromISR+0xec>  // b.plast
+    3700348c:	d2800020 	mov	x0, #0x1                   	// #1
+    37003490:	b40003f4 	cbz	x20, 3700350c <vTaskNotifyGiveFromISR+0xfc>
+    37003494:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003498:	f9000280 	str	x0, [x20]
+    3700349c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370034a0:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370034a4:	d65f03c0 	ret
+    370034a8:	f9001bf7 	str	x23, [sp, #48]
+    370034ac:	91002277 	add	x23, x19, #0x8
+    370034b0:	aa1703e0 	mov	x0, x23
+    370034b4:	97fffb13 	bl	37002100 <uxListRemove>
+    370034b8:	f940fec0 	ldr	x0, [x22, #504]
+    370034bc:	f9402e62 	ldr	x2, [x19, #88]
+    370034c0:	eb00005f 	cmp	x2, x0
+    370034c4:	54000049 	b.ls	370034cc <vTaskNotifyGiveFromISR+0xbc>  // b.plast
+    370034c8:	f900fec2 	str	x2, [x22, #504]
+    370034cc:	910722a0 	add	x0, x21, #0x1c8
+    370034d0:	d2800503 	mov	x3, #0x28                  	// #40
+    370034d4:	910722b5 	add	x21, x21, #0x1c8
+    370034d8:	aa1703e1 	mov	x1, x23
+    370034dc:	9b030040 	madd	x0, x2, x3, x0
+    370034e0:	97fffae4 	bl	37002070 <vListInsertEnd>
+    370034e4:	f940a6a0 	ldr	x0, [x21, #328]
+    370034e8:	f9402e61 	ldr	x1, [x19, #88]
+    370034ec:	f9402c00 	ldr	x0, [x0, #88]
+    370034f0:	f9401bf7 	ldr	x23, [sp, #48]
+    370034f4:	eb00003f 	cmp	x1, x0
+    370034f8:	54fffca8 	b.hi	3700348c <vTaskNotifyGiveFromISR+0x7c>  // b.pmore
+    370034fc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003500:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003504:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37003508:	d65f03c0 	ret
+    3700350c:	f90112a0 	str	x0, [x21, #544]
+    37003510:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003514:	17ffffcc 	b	37003444 <vTaskNotifyGiveFromISR+0x34>
+    37003518:	d503201f 	nop
+    3700351c:	d503201f 	nop
+
+0000000037003520 <xTaskNotifyStateClear>:
+    37003520:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37003524:	910003fd 	mov	x29, sp
+    37003528:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700352c:	aa0003f3 	mov	x19, x0
+    37003530:	b40001c0 	cbz	x0, 37003568 <xTaskNotifyStateClear+0x48>
+    37003534:	97fff8cf 	bl	37001870 <vPortEnterCritical>
+    37003538:	d2800014 	mov	x20, #0x0                   	// #0
+    3700353c:	39423261 	ldrb	w1, [x19, #140]
+    37003540:	12001c21 	and	w1, w1, #0xff
+    37003544:	7100083f 	cmp	w1, #0x2
+    37003548:	54000061 	b.ne	37003554 <xTaskNotifyStateClear+0x34>  // b.any
+    3700354c:	d2800034 	mov	x20, #0x1                   	// #1
+    37003550:	3902327f 	strb	wzr, [x19, #140]
+    37003554:	97fff8d3 	bl	370018a0 <vPortExitCritical>
+    37003558:	aa1403e0 	mov	x0, x20
+    3700355c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003560:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003564:	d65f03c0 	ret
+    37003568:	f0000000 	adrp	x0, 37006000 <g_vector_table+0x60>
+    3700356c:	91072000 	add	x0, x0, #0x1c8
+    37003570:	f940a413 	ldr	x19, [x0, #328]
+    37003574:	17fffff0 	b	37003534 <xTaskNotifyStateClear+0x14>
+	...
+
+0000000037003580 <prvCopyDataFromQueue>:
+    37003580:	aa0003e3 	mov	x3, x0
+    37003584:	aa0103e0 	mov	x0, x1
+    37003588:	f9404062 	ldr	x2, [x3, #128]
+    3700358c:	b4000142 	cbz	x2, 370035b4 <prvCopyDataFromQueue+0x34>
+    37003590:	f9400c61 	ldr	x1, [x3, #24]
+    37003594:	f9400464 	ldr	x4, [x3, #8]
+    37003598:	8b020021 	add	x1, x1, x2
+    3700359c:	f9000c61 	str	x1, [x3, #24]
+    370035a0:	eb04003f 	cmp	x1, x4
+    370035a4:	54000063 	b.cc	370035b0 <prvCopyDataFromQueue+0x30>  // b.lo, b.ul, b.last
+    370035a8:	f9400061 	ldr	x1, [x3]
+    370035ac:	f9000c61 	str	x1, [x3, #24]
+    370035b0:	17fff8d8 	b	37001910 <memcpy>
+    370035b4:	d65f03c0 	ret
+    370035b8:	d503201f 	nop
+    370035bc:	d503201f 	nop
+
+00000000370035c0 <prvCopyDataToQueue>:
+    370035c0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370035c4:	910003fd 	mov	x29, sp
+    370035c8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370035cc:	aa0003f3 	mov	x19, x0
+    370035d0:	f9403814 	ldr	x20, [x0, #112]
+    370035d4:	f90013f5 	str	x21, [sp, #32]
+    370035d8:	aa0203f5 	mov	x21, x2
+    370035dc:	f9404002 	ldr	x2, [x0, #128]
+    370035e0:	b5000142 	cbnz	x2, 37003608 <prvCopyDataToQueue+0x48>
+    370035e4:	f9400261 	ldr	x1, [x19]
+    370035e8:	91000694 	add	x20, x20, #0x1
+    370035ec:	d2800000 	mov	x0, #0x0                   	// #0
+    370035f0:	b4000541 	cbz	x1, 37003698 <prvCopyDataToQueue+0xd8>
+    370035f4:	f94013f5 	ldr	x21, [sp, #32]
+    370035f8:	f9003a74 	str	x20, [x19, #112]
+    370035fc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003600:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37003604:	d65f03c0 	ret
+    37003608:	b5000255 	cbnz	x21, 37003650 <prvCopyDataToQueue+0x90>
+    3700360c:	f9400800 	ldr	x0, [x0, #16]
+    37003610:	91000694 	add	x20, x20, #0x1
+    37003614:	97fff8bf 	bl	37001910 <memcpy>
+    37003618:	a9408261 	ldp	x1, x0, [x19, #8]
+    3700361c:	f9404262 	ldr	x2, [x19, #128]
+    37003620:	8b020000 	add	x0, x0, x2
+    37003624:	f9000a60 	str	x0, [x19, #16]
+    37003628:	eb01001f 	cmp	x0, x1
+    3700362c:	54000063 	b.cc	37003638 <prvCopyDataToQueue+0x78>  // b.lo, b.ul, b.last
+    37003630:	f9400260 	ldr	x0, [x19]
+    37003634:	f9000a60 	str	x0, [x19, #16]
+    37003638:	d2800000 	mov	x0, #0x0                   	// #0
+    3700363c:	f94013f5 	ldr	x21, [sp, #32]
+    37003640:	f9003a74 	str	x20, [x19, #112]
+    37003644:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003648:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    3700364c:	d65f03c0 	ret
+    37003650:	f9400c00 	ldr	x0, [x0, #24]
+    37003654:	97fff8af 	bl	37001910 <memcpy>
+    37003658:	f9400e60 	ldr	x0, [x19, #24]
+    3700365c:	f9404261 	ldr	x1, [x19, #128]
+    37003660:	f9400262 	ldr	x2, [x19]
+    37003664:	cb010000 	sub	x0, x0, x1
+    37003668:	f9000e60 	str	x0, [x19, #24]
+    3700366c:	cb0103e1 	neg	x1, x1
+    37003670:	eb02001f 	cmp	x0, x2
+    37003674:	54000082 	b.cs	37003684 <prvCopyDataToQueue+0xc4>  // b.hs, b.nlast
+    37003678:	f9400660 	ldr	x0, [x19, #8]
+    3700367c:	8b010000 	add	x0, x0, x1
+    37003680:	f9000e60 	str	x0, [x19, #24]
+    37003684:	f1000abf 	cmp	x21, #0x2
+    37003688:	54000100 	b.eq	370036a8 <prvCopyDataToQueue+0xe8>  // b.none
+    3700368c:	91000694 	add	x20, x20, #0x1
+    37003690:	d2800000 	mov	x0, #0x0                   	// #0
+    37003694:	17ffffea 	b	3700363c <prvCopyDataToQueue+0x7c>
+    37003698:	f9400660 	ldr	x0, [x19, #8]
+    3700369c:	97fffde1 	bl	37002e20 <xTaskPriorityDisinherit>
+    370036a0:	f900067f 	str	xzr, [x19, #8]
+    370036a4:	17ffffd4 	b	370035f4 <prvCopyDataToQueue+0x34>
+    370036a8:	f100029f 	cmp	x20, #0x0
+    370036ac:	d2800000 	mov	x0, #0x0                   	// #0
+    370036b0:	9a9f1694 	csinc	x20, x20, xzr, ne	// ne = any
+    370036b4:	17ffffd0 	b	370035f4 <prvCopyDataToQueue+0x34>
+    370036b8:	d503201f 	nop
+    370036bc:	d503201f 	nop
+
+00000000370036c0 <prvUnlockQueue>:
+    370036c0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370036c4:	910003fd 	mov	x29, sp
+    370036c8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370036cc:	aa0003f4 	mov	x20, x0
+    370036d0:	f90013f5 	str	x21, [sp, #32]
+    370036d4:	97fff867 	bl	37001870 <vPortEnterCritical>
+    370036d8:	39422681 	ldrb	w1, [x20, #137]
+    370036dc:	13001c33 	sxtb	w19, w1
+    370036e0:	7100027f 	cmp	w19, #0x0
+    370036e4:	5400022d 	b.le	37003728 <prvUnlockQueue+0x68>
+    370036e8:	91012295 	add	x21, x20, #0x48
+    370036ec:	14000005 	b	37003700 <prvUnlockQueue+0x40>
+    370036f0:	51000661 	sub	w1, w19, #0x1
+    370036f4:	72001c3f 	tst	w1, #0xff
+    370036f8:	13001c33 	sxtb	w19, w1
+    370036fc:	54000160 	b.eq	37003728 <prvUnlockQueue+0x68>  // b.none
+    37003700:	f9402681 	ldr	x1, [x20, #72]
+    37003704:	aa1503e0 	mov	x0, x21
+    37003708:	b4000101 	cbz	x1, 37003728 <prvUnlockQueue+0x68>
+    3700370c:	97fffcdd 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003710:	b4ffff00 	cbz	x0, 370036f0 <prvUnlockQueue+0x30>
+    37003714:	97fffd6f 	bl	37002cd0 <vTaskMissedYield>
+    37003718:	51000661 	sub	w1, w19, #0x1
+    3700371c:	72001c3f 	tst	w1, #0xff
+    37003720:	13001c33 	sxtb	w19, w1
+    37003724:	54fffee1 	b.ne	37003700 <prvUnlockQueue+0x40>  // b.any
+    37003728:	12800000 	mov	w0, #0xffffffff            	// #-1
+    3700372c:	39022680 	strb	w0, [x20, #137]
+    37003730:	97fff85c 	bl	370018a0 <vPortExitCritical>
+    37003734:	97fff84f 	bl	37001870 <vPortEnterCritical>
+    37003738:	39422281 	ldrb	w1, [x20, #136]
+    3700373c:	13001c33 	sxtb	w19, w1
+    37003740:	7100027f 	cmp	w19, #0x0
+    37003744:	5400022d 	b.le	37003788 <prvUnlockQueue+0xc8>
+    37003748:	91008295 	add	x21, x20, #0x20
+    3700374c:	14000005 	b	37003760 <prvUnlockQueue+0xa0>
+    37003750:	51000661 	sub	w1, w19, #0x1
+    37003754:	72001c3f 	tst	w1, #0xff
+    37003758:	13001c33 	sxtb	w19, w1
+    3700375c:	54000160 	b.eq	37003788 <prvUnlockQueue+0xc8>  // b.none
+    37003760:	f9401281 	ldr	x1, [x20, #32]
+    37003764:	aa1503e0 	mov	x0, x21
+    37003768:	b4000101 	cbz	x1, 37003788 <prvUnlockQueue+0xc8>
+    3700376c:	97fffcc5 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003770:	b4ffff00 	cbz	x0, 37003750 <prvUnlockQueue+0x90>
+    37003774:	97fffd57 	bl	37002cd0 <vTaskMissedYield>
+    37003778:	51000661 	sub	w1, w19, #0x1
+    3700377c:	72001c3f 	tst	w1, #0xff
+    37003780:	13001c33 	sxtb	w19, w1
+    37003784:	54fffee1 	b.ne	37003760 <prvUnlockQueue+0xa0>  // b.any
+    37003788:	12800000 	mov	w0, #0xffffffff            	// #-1
+    3700378c:	39022280 	strb	w0, [x20, #136]
+    37003790:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003794:	f94013f5 	ldr	x21, [sp, #32]
+    37003798:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    3700379c:	17fff841 	b	370018a0 <vPortExitCritical>
+
+00000000370037a0 <xQueueGenericReset>:
+    370037a0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370037a4:	910003fd 	mov	x29, sp
+    370037a8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370037ac:	aa0003f3 	mov	x19, x0
+    370037b0:	aa0103f4 	mov	x20, x1
+    370037b4:	97fff82f 	bl	37001870 <vPortEnterCritical>
+    370037b8:	a9478e60 	ldp	x0, x3, [x19, #120]
+    370037bc:	f9003a7f 	str	xzr, [x19, #112]
+    370037c0:	f9400262 	ldr	x2, [x19]
+    370037c4:	12800004 	mov	w4, #0xffffffff            	// #-1
+    370037c8:	39022264 	strb	w4, [x19, #136]
+    370037cc:	39022664 	strb	w4, [x19, #137]
+    370037d0:	d1000401 	sub	x1, x0, #0x1
+    370037d4:	9b030800 	madd	x0, x0, x3, x2
+    370037d8:	a9008a60 	stp	x0, x2, [x19, #8]
+    370037dc:	9b030821 	madd	x1, x1, x3, x2
+    370037e0:	f9000e61 	str	x1, [x19, #24]
+    370037e4:	b5000234 	cbnz	x20, 37003828 <xQueueGenericReset+0x88>
+    370037e8:	f9401260 	ldr	x0, [x19, #32]
+    370037ec:	b50000c0 	cbnz	x0, 37003804 <xQueueGenericReset+0x64>
+    370037f0:	97fff82c 	bl	370018a0 <vPortExitCritical>
+    370037f4:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370037f8:	d2800020 	mov	x0, #0x1                   	// #1
+    370037fc:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003800:	d65f03c0 	ret
+    37003804:	91008260 	add	x0, x19, #0x20
+    37003808:	97fffc9e 	bl	37002a80 <xTaskRemoveFromEventList>
+    3700380c:	b4ffff20 	cbz	x0, 370037f0 <xQueueGenericReset+0x50>
+    37003810:	d4000001 	svc	#0x0
+    37003814:	97fff823 	bl	370018a0 <vPortExitCritical>
+    37003818:	a94153f3 	ldp	x19, x20, [sp, #16]
+    3700381c:	d2800020 	mov	x0, #0x1                   	// #1
+    37003820:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003824:	d65f03c0 	ret
+    37003828:	91008260 	add	x0, x19, #0x20
+    3700382c:	97fffa05 	bl	37002040 <vListInitialise>
+    37003830:	91012260 	add	x0, x19, #0x48
+    37003834:	97fffa03 	bl	37002040 <vListInitialise>
+    37003838:	97fff81a 	bl	370018a0 <vPortExitCritical>
+    3700383c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003840:	d2800020 	mov	x0, #0x1                   	// #1
+    37003844:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003848:	d65f03c0 	ret
+    3700384c:	d503201f 	nop
+
+0000000037003850 <xQueueGenericCreate>:
+    37003850:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37003854:	910003fd 	mov	x29, sp
+    37003858:	f90013f5 	str	x21, [sp, #32]
+    3700385c:	aa0003f5 	mov	x21, x0
+    37003860:	9b007c20 	mul	x0, x1, x0
+    37003864:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003868:	aa0103f4 	mov	x20, x1
+    3700386c:	91024000 	add	x0, x0, #0x90
+    37003870:	94000478 	bl	37004a50 <pvPortMalloc>
+    37003874:	aa0003f3 	mov	x19, x0
+    37003878:	b40002e0 	cbz	x0, 370038d4 <xQueueGenericCreate+0x84>
+    3700387c:	f100029f 	cmp	x20, #0x0
+    37003880:	91024000 	add	x0, x0, #0x90
+    37003884:	9a931000 	csel	x0, x0, x19, ne	// ne = any
+    37003888:	f9000260 	str	x0, [x19]
+    3700388c:	a907d275 	stp	x21, x20, [x19, #120]
+    37003890:	97fff7f8 	bl	37001870 <vPortEnterCritical>
+    37003894:	f9003a7f 	str	xzr, [x19, #112]
+    37003898:	a9479261 	ldp	x1, x4, [x19, #120]
+    3700389c:	12800005 	mov	w5, #0xffffffff            	// #-1
+    370038a0:	f9400263 	ldr	x3, [x19]
+    370038a4:	39022265 	strb	w5, [x19, #136]
+    370038a8:	39022665 	strb	w5, [x19, #137]
+    370038ac:	91008260 	add	x0, x19, #0x20
+    370038b0:	d1000422 	sub	x2, x1, #0x1
+    370038b4:	9b040c21 	madd	x1, x1, x4, x3
+    370038b8:	a9008e61 	stp	x1, x3, [x19, #8]
+    370038bc:	9b040c42 	madd	x2, x2, x4, x3
+    370038c0:	f9000e62 	str	x2, [x19, #24]
+    370038c4:	97fff9df 	bl	37002040 <vListInitialise>
+    370038c8:	91012260 	add	x0, x19, #0x48
+    370038cc:	97fff9dd 	bl	37002040 <vListInitialise>
+    370038d0:	97fff7f4 	bl	370018a0 <vPortExitCritical>
+    370038d4:	f94013f5 	ldr	x21, [sp, #32]
+    370038d8:	aa1303e0 	mov	x0, x19
+    370038dc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370038e0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370038e4:	d65f03c0 	ret
+    370038e8:	d503201f 	nop
+    370038ec:	d503201f 	nop
+
+00000000370038f0 <xQueueGetMutexHolder>:
+    370038f0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370038f4:	910003fd 	mov	x29, sp
+    370038f8:	f9000bf3 	str	x19, [sp, #16]
+    370038fc:	aa0003f3 	mov	x19, x0
+    37003900:	97fff7dc 	bl	37001870 <vPortEnterCritical>
+    37003904:	f9400260 	ldr	x0, [x19]
+    37003908:	b50000e0 	cbnz	x0, 37003924 <xQueueGetMutexHolder+0x34>
+    3700390c:	f9400673 	ldr	x19, [x19, #8]
+    37003910:	97fff7e4 	bl	370018a0 <vPortExitCritical>
+    37003914:	aa1303e0 	mov	x0, x19
+    37003918:	f9400bf3 	ldr	x19, [sp, #16]
+    3700391c:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003920:	d65f03c0 	ret
+    37003924:	97fff7df 	bl	370018a0 <vPortExitCritical>
+    37003928:	d2800013 	mov	x19, #0x0                   	// #0
+    3700392c:	aa1303e0 	mov	x0, x19
+    37003930:	f9400bf3 	ldr	x19, [sp, #16]
+    37003934:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003938:	d65f03c0 	ret
+    3700393c:	d503201f 	nop
+
+0000000037003940 <xQueueGetMutexHolderFromISR>:
+    37003940:	f9400001 	ldr	x1, [x0]
+    37003944:	b5000061 	cbnz	x1, 37003950 <xQueueGetMutexHolderFromISR+0x10>
+    37003948:	f9400400 	ldr	x0, [x0, #8]
+    3700394c:	d65f03c0 	ret
+    37003950:	d2800000 	mov	x0, #0x0                   	// #0
+    37003954:	d65f03c0 	ret
+    37003958:	d503201f 	nop
+    3700395c:	d503201f 	nop
+
+0000000037003960 <xQueueGenericSend>:
+    37003960:	a9b97bfd 	stp	x29, x30, [sp, #-112]!
+    37003964:	f100087f 	cmp	x3, #0x2
+    37003968:	910003fd 	mov	x29, sp
+    3700396c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003970:	aa0003f3 	mov	x19, x0
+    37003974:	910183f4 	add	x20, sp, #0x60
+    37003978:	a9025bf5 	stp	x21, x22, [sp, #32]
+    3700397c:	1a9f17f5 	cset	w21, eq	// eq = none
+    37003980:	910163f6 	add	x22, sp, #0x58
+    37003984:	a90363f7 	stp	x23, x24, [sp, #48]
+    37003988:	91008018 	add	x24, x0, #0x20
+    3700398c:	aa0303f7 	mov	x23, x3
+    37003990:	a9046bf9 	stp	x25, x26, [sp, #64]
+    37003994:	aa0103f9 	mov	x25, x1
+    37003998:	d280001a 	mov	x26, #0x0                   	// #0
+    3700399c:	f9002fe2 	str	x2, [sp, #88]
+    370039a0:	97fff7b4 	bl	37001870 <vPortEnterCritical>
+    370039a4:	f9403a61 	ldr	x1, [x19, #112]
+    370039a8:	710002bf 	cmp	w21, #0x0
+    370039ac:	f9403e60 	ldr	x0, [x19, #120]
+    370039b0:	fa400020 	ccmp	x1, x0, #0x0, eq	// eq = none
+    370039b4:	540004c3 	b.cc	37003a4c <xQueueGenericSend+0xec>  // b.lo, b.ul, b.last
+    370039b8:	f9402fe0 	ldr	x0, [sp, #88]
+    370039bc:	b40008c0 	cbz	x0, 37003ad4 <xQueueGenericSend+0x174>
+    370039c0:	b40007ba 	cbz	x26, 37003ab4 <xQueueGenericSend+0x154>
+    370039c4:	97fff7b7 	bl	370018a0 <vPortExitCritical>
+    370039c8:	97fffac2 	bl	370024d0 <vTaskSuspendAll>
+    370039cc:	97fff7a9 	bl	37001870 <vPortEnterCritical>
+    370039d0:	39422260 	ldrb	w0, [x19, #136]
+    370039d4:	13001c00 	sxtb	w0, w0
+    370039d8:	3100041f 	cmn	w0, #0x1
+    370039dc:	54000041 	b.ne	370039e4 <xQueueGenericSend+0x84>  // b.any
+    370039e0:	3902227f 	strb	wzr, [x19, #136]
+    370039e4:	39422660 	ldrb	w0, [x19, #137]
+    370039e8:	13001c00 	sxtb	w0, w0
+    370039ec:	3100041f 	cmn	w0, #0x1
+    370039f0:	54000041 	b.ne	370039f8 <xQueueGenericSend+0x98>  // b.any
+    370039f4:	3902267f 	strb	wzr, [x19, #137]
+    370039f8:	97fff7aa 	bl	370018a0 <vPortExitCritical>
+    370039fc:	aa1603e1 	mov	x1, x22
+    37003a00:	aa1403e0 	mov	x0, x20
+    37003a04:	97fffc8b 	bl	37002c30 <xTaskCheckForTimeOut>
+    37003a08:	b5000760 	cbnz	x0, 37003af4 <xQueueGenericSend+0x194>
+    37003a0c:	97fff799 	bl	37001870 <vPortEnterCritical>
+    37003a10:	f9403a61 	ldr	x1, [x19, #112]
+    37003a14:	f9403e60 	ldr	x0, [x19, #120]
+    37003a18:	eb00003f 	cmp	x1, x0
+    37003a1c:	54000360 	b.eq	37003a88 <xQueueGenericSend+0x128>  // b.none
+    37003a20:	97fff7a0 	bl	370018a0 <vPortExitCritical>
+    37003a24:	aa1303e0 	mov	x0, x19
+    37003a28:	97ffff26 	bl	370036c0 <prvUnlockQueue>
+    37003a2c:	97fffb51 	bl	37002770 <xTaskResumeAll>
+    37003a30:	d280003a 	mov	x26, #0x1                   	// #1
+    37003a34:	97fff78f 	bl	37001870 <vPortEnterCritical>
+    37003a38:	f9403a61 	ldr	x1, [x19, #112]
+    37003a3c:	710002bf 	cmp	w21, #0x0
+    37003a40:	f9403e60 	ldr	x0, [x19, #120]
+    37003a44:	fa400020 	ccmp	x1, x0, #0x0, eq	// eq = none
+    37003a48:	54fffb82 	b.cs	370039b8 <xQueueGenericSend+0x58>  // b.hs, b.nlast
+    37003a4c:	aa1903e1 	mov	x1, x25
+    37003a50:	aa1703e2 	mov	x2, x23
+    37003a54:	aa1303e0 	mov	x0, x19
+    37003a58:	97fffeda 	bl	370035c0 <prvCopyDataToQueue>
+    37003a5c:	f9402661 	ldr	x1, [x19, #72]
+    37003a60:	b5000301 	cbnz	x1, 37003ac0 <xQueueGenericSend+0x160>
+    37003a64:	b5000340 	cbnz	x0, 37003acc <xQueueGenericSend+0x16c>
+    37003a68:	97fff78e 	bl	370018a0 <vPortExitCritical>
+    37003a6c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003a70:	d2800020 	mov	x0, #0x1                   	// #1
+    37003a74:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003a78:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37003a7c:	a9446bf9 	ldp	x25, x26, [sp, #64]
+    37003a80:	a8c77bfd 	ldp	x29, x30, [sp], #112
+    37003a84:	d65f03c0 	ret
+    37003a88:	97fff786 	bl	370018a0 <vPortExitCritical>
+    37003a8c:	f9402fe1 	ldr	x1, [sp, #88]
+    37003a90:	aa1803e0 	mov	x0, x24
+    37003a94:	97fffbcb 	bl	370029c0 <vTaskPlaceOnEventList>
+    37003a98:	aa1303e0 	mov	x0, x19
+    37003a9c:	97ffff09 	bl	370036c0 <prvUnlockQueue>
+    37003aa0:	97fffb34 	bl	37002770 <xTaskResumeAll>
+    37003aa4:	b5fffc60 	cbnz	x0, 37003a30 <xQueueGenericSend+0xd0>
+    37003aa8:	d4000001 	svc	#0x0
+    37003aac:	d280003a 	mov	x26, #0x1                   	// #1
+    37003ab0:	17ffffe1 	b	37003a34 <xQueueGenericSend+0xd4>
+    37003ab4:	aa1403e0 	mov	x0, x20
+    37003ab8:	97fffc56 	bl	37002c10 <vTaskInternalSetTimeOutState>
+    37003abc:	17ffffc2 	b	370039c4 <xQueueGenericSend+0x64>
+    37003ac0:	91012260 	add	x0, x19, #0x48
+    37003ac4:	97fffbef 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003ac8:	b4fffd00 	cbz	x0, 37003a68 <xQueueGenericSend+0x108>
+    37003acc:	d4000001 	svc	#0x0
+    37003ad0:	17ffffe6 	b	37003a68 <xQueueGenericSend+0x108>
+    37003ad4:	97fff773 	bl	370018a0 <vPortExitCritical>
+    37003ad8:	d2800000 	mov	x0, #0x0                   	// #0
+    37003adc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003ae0:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003ae4:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37003ae8:	a9446bf9 	ldp	x25, x26, [sp, #64]
+    37003aec:	a8c77bfd 	ldp	x29, x30, [sp], #112
+    37003af0:	d65f03c0 	ret
+    37003af4:	aa1303e0 	mov	x0, x19
+    37003af8:	97fffef2 	bl	370036c0 <prvUnlockQueue>
+    37003afc:	97fffb1d 	bl	37002770 <xTaskResumeAll>
+    37003b00:	d2800000 	mov	x0, #0x0                   	// #0
+    37003b04:	17fffff6 	b	37003adc <xQueueGenericSend+0x17c>
+    37003b08:	d503201f 	nop
+    37003b0c:	d503201f 	nop
+
+0000000037003b10 <xQueueCreateMutex>:
+    37003b10:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37003b14:	d2801200 	mov	x0, #0x90                  	// #144
+    37003b18:	910003fd 	mov	x29, sp
+    37003b1c:	f9000bf3 	str	x19, [sp, #16]
+    37003b20:	940003cc 	bl	37004a50 <pvPortMalloc>
+    37003b24:	aa0003f3 	mov	x19, x0
+    37003b28:	b40003a0 	cbz	x0, 37003b9c <xQueueCreateMutex+0x8c>
+    37003b2c:	b0000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37003b30:	3dc2f000 	ldr	q0, [x0, #3008]
+    37003b34:	f9000273 	str	x19, [x19]
+    37003b38:	3c878260 	stur	q0, [x19, #120]
+    37003b3c:	97fff74d 	bl	37001870 <vPortEnterCritical>
+    37003b40:	12800005 	mov	w5, #0xffffffff            	// #-1
+    37003b44:	a9479261 	ldp	x1, x4, [x19, #120]
+    37003b48:	f9003a7f 	str	xzr, [x19, #112]
+    37003b4c:	f9400263 	ldr	x3, [x19]
+    37003b50:	39022265 	strb	w5, [x19, #136]
+    37003b54:	39022665 	strb	w5, [x19, #137]
+    37003b58:	91008260 	add	x0, x19, #0x20
+    37003b5c:	d1000422 	sub	x2, x1, #0x1
+    37003b60:	9b040c21 	madd	x1, x1, x4, x3
+    37003b64:	a9008e61 	stp	x1, x3, [x19, #8]
+    37003b68:	9b040c42 	madd	x2, x2, x4, x3
+    37003b6c:	f9000e62 	str	x2, [x19, #24]
+    37003b70:	97fff934 	bl	37002040 <vListInitialise>
+    37003b74:	91012260 	add	x0, x19, #0x48
+    37003b78:	97fff932 	bl	37002040 <vListInitialise>
+    37003b7c:	97fff749 	bl	370018a0 <vPortExitCritical>
+    37003b80:	a9007e7f 	stp	xzr, xzr, [x19]
+    37003b84:	aa1303e0 	mov	x0, x19
+    37003b88:	f9000e7f 	str	xzr, [x19, #24]
+    37003b8c:	d2800003 	mov	x3, #0x0                   	// #0
+    37003b90:	d2800002 	mov	x2, #0x0                   	// #0
+    37003b94:	d2800001 	mov	x1, #0x0                   	// #0
+    37003b98:	97ffff72 	bl	37003960 <xQueueGenericSend>
+    37003b9c:	aa1303e0 	mov	x0, x19
+    37003ba0:	f9400bf3 	ldr	x19, [sp, #16]
+    37003ba4:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003ba8:	d65f03c0 	ret
+    37003bac:	d503201f 	nop
+
+0000000037003bb0 <xQueueGenericSendFromISR>:
+    37003bb0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37003bb4:	910003fd 	mov	x29, sp
+    37003bb8:	f9403804 	ldr	x4, [x0, #112]
+    37003bbc:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003bc0:	aa0203f4 	mov	x20, x2
+    37003bc4:	f9403c02 	ldr	x2, [x0, #120]
+    37003bc8:	eb02009f 	cmp	x4, x2
+    37003bcc:	fa422864 	ccmp	x3, #0x2, #0x4, cs	// cs = hs, nlast
+    37003bd0:	54000221 	b.ne	37003c14 <xQueueGenericSendFromISR+0x64>  // b.any
+    37003bd4:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37003bd8:	aa0003f3 	mov	x19, x0
+    37003bdc:	aa0303e2 	mov	x2, x3
+    37003be0:	39422415 	ldrb	w21, [x0, #137]
+    37003be4:	97fffe77 	bl	370035c0 <prvCopyDataToQueue>
+    37003be8:	13001eb6 	sxtb	w22, w21
+    37003bec:	310006df 	cmn	w22, #0x1
+    37003bf0:	540001a0 	b.eq	37003c24 <xQueueGenericSendFromISR+0x74>  // b.none
+    37003bf4:	110006b5 	add	w21, w21, #0x1
+    37003bf8:	13001eb5 	sxtb	w21, w21
+    37003bfc:	39022675 	strb	w21, [x19, #137]
+    37003c00:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003c04:	d2800020 	mov	x0, #0x1                   	// #1
+    37003c08:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003c0c:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37003c10:	d65f03c0 	ret
+    37003c14:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003c18:	d2800000 	mov	x0, #0x0                   	// #0
+    37003c1c:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37003c20:	d65f03c0 	ret
+    37003c24:	f9402660 	ldr	x0, [x19, #72]
+    37003c28:	b4fffec0 	cbz	x0, 37003c00 <xQueueGenericSendFromISR+0x50>
+    37003c2c:	91012260 	add	x0, x19, #0x48
+    37003c30:	97fffb94 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003c34:	f100029f 	cmp	x20, #0x0
+    37003c38:	fa401804 	ccmp	x0, #0x0, #0x4, ne	// ne = any
+    37003c3c:	54fffe20 	b.eq	37003c00 <xQueueGenericSendFromISR+0x50>  // b.none
+    37003c40:	d2800020 	mov	x0, #0x1                   	// #1
+    37003c44:	f9000280 	str	x0, [x20]
+    37003c48:	17ffffee 	b	37003c00 <xQueueGenericSendFromISR+0x50>
+    37003c4c:	d503201f 	nop
+
+0000000037003c50 <xQueueGiveFromISR>:
+    37003c50:	f9403802 	ldr	x2, [x0, #112]
+    37003c54:	f9403c03 	ldr	x3, [x0, #120]
+    37003c58:	eb02007f 	cmp	x3, x2
+    37003c5c:	54000189 	b.ls	37003c8c <xQueueGiveFromISR+0x3c>  // b.plast
+    37003c60:	39422403 	ldrb	w3, [x0, #137]
+    37003c64:	91000442 	add	x2, x2, #0x1
+    37003c68:	f9003802 	str	x2, [x0, #112]
+    37003c6c:	13001c62 	sxtb	w2, w3
+    37003c70:	3100045f 	cmn	w2, #0x1
+    37003c74:	54000100 	b.eq	37003c94 <xQueueGiveFromISR+0x44>  // b.none
+    37003c78:	11000463 	add	w3, w3, #0x1
+    37003c7c:	13001c63 	sxtb	w3, w3
+    37003c80:	39022403 	strb	w3, [x0, #137]
+    37003c84:	d2800020 	mov	x0, #0x1                   	// #1
+    37003c88:	d65f03c0 	ret
+    37003c8c:	d2800000 	mov	x0, #0x0                   	// #0
+    37003c90:	d65f03c0 	ret
+    37003c94:	f9402402 	ldr	x2, [x0, #72]
+    37003c98:	b4ffff62 	cbz	x2, 37003c84 <xQueueGiveFromISR+0x34>
+    37003c9c:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37003ca0:	91012000 	add	x0, x0, #0x48
+    37003ca4:	910003fd 	mov	x29, sp
+    37003ca8:	f9000fe1 	str	x1, [sp, #24]
+    37003cac:	97fffb75 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003cb0:	f9400fe1 	ldr	x1, [sp, #24]
+    37003cb4:	f100003f 	cmp	x1, #0x0
+    37003cb8:	fa401804 	ccmp	x0, #0x0, #0x4, ne	// ne = any
+    37003cbc:	54000081 	b.ne	37003ccc <xQueueGiveFromISR+0x7c>  // b.any
+    37003cc0:	d2800020 	mov	x0, #0x1                   	// #1
+    37003cc4:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37003cc8:	d65f03c0 	ret
+    37003ccc:	d2800020 	mov	x0, #0x1                   	// #1
+    37003cd0:	f9000020 	str	x0, [x1]
+    37003cd4:	17fffffb 	b	37003cc0 <xQueueGiveFromISR+0x70>
+    37003cd8:	d503201f 	nop
+    37003cdc:	d503201f 	nop
+
+0000000037003ce0 <xQueueReceive>:
+    37003ce0:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+    37003ce4:	910003fd 	mov	x29, sp
+    37003ce8:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003cec:	aa0003f3 	mov	x19, x0
+    37003cf0:	f9001bf7 	str	x23, [sp, #48]
+    37003cf4:	aa0103f7 	mov	x23, x1
+    37003cf8:	f90027e2 	str	x2, [sp, #72]
+    37003cfc:	97fff6dd 	bl	37001870 <vPortEnterCritical>
+    37003d00:	f9403a74 	ldr	x20, [x19, #112]
+    37003d04:	b5000834 	cbnz	x20, 37003e08 <xQueueReceive+0x128>
+    37003d08:	f94027e0 	ldr	x0, [sp, #72]
+    37003d0c:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37003d10:	b40004e0 	cbz	x0, 37003dac <xQueueReceive+0xcc>
+    37003d14:	910123f6 	add	x22, sp, #0x48
+    37003d18:	910143f5 	add	x21, sp, #0x50
+    37003d1c:	aa1503e0 	mov	x0, x21
+    37003d20:	97fffbbc 	bl	37002c10 <vTaskInternalSetTimeOutState>
+    37003d24:	97fff6df 	bl	370018a0 <vPortExitCritical>
+    37003d28:	97fff9ea 	bl	370024d0 <vTaskSuspendAll>
+    37003d2c:	97fff6d1 	bl	37001870 <vPortEnterCritical>
+    37003d30:	39422260 	ldrb	w0, [x19, #136]
+    37003d34:	13001c00 	sxtb	w0, w0
+    37003d38:	3100041f 	cmn	w0, #0x1
+    37003d3c:	54000041 	b.ne	37003d44 <xQueueReceive+0x64>  // b.any
+    37003d40:	3902227f 	strb	wzr, [x19, #136]
+    37003d44:	39422660 	ldrb	w0, [x19, #137]
+    37003d48:	13001c00 	sxtb	w0, w0
+    37003d4c:	3100041f 	cmn	w0, #0x1
+    37003d50:	54000041 	b.ne	37003d58 <xQueueReceive+0x78>  // b.any
+    37003d54:	3902267f 	strb	wzr, [x19, #137]
+    37003d58:	97fff6d2 	bl	370018a0 <vPortExitCritical>
+    37003d5c:	aa1603e1 	mov	x1, x22
+    37003d60:	aa1503e0 	mov	x0, x21
+    37003d64:	97fffbb3 	bl	37002c30 <xTaskCheckForTimeOut>
+    37003d68:	b5000300 	cbnz	x0, 37003dc8 <xQueueReceive+0xe8>
+    37003d6c:	97fff6c1 	bl	37001870 <vPortEnterCritical>
+    37003d70:	f9403a60 	ldr	x0, [x19, #112]
+    37003d74:	b50003a0 	cbnz	x0, 37003de8 <xQueueReceive+0x108>
+    37003d78:	97fff6ca 	bl	370018a0 <vPortExitCritical>
+    37003d7c:	f94027e1 	ldr	x1, [sp, #72]
+    37003d80:	91012260 	add	x0, x19, #0x48
+    37003d84:	97fffb0f 	bl	370029c0 <vTaskPlaceOnEventList>
+    37003d88:	aa1303e0 	mov	x0, x19
+    37003d8c:	97fffe4d 	bl	370036c0 <prvUnlockQueue>
+    37003d90:	97fffa78 	bl	37002770 <xTaskResumeAll>
+    37003d94:	b4000340 	cbz	x0, 37003dfc <xQueueReceive+0x11c>
+    37003d98:	97fff6b6 	bl	37001870 <vPortEnterCritical>
+    37003d9c:	f9403a74 	ldr	x20, [x19, #112]
+    37003da0:	b5000334 	cbnz	x20, 37003e04 <xQueueReceive+0x124>
+    37003da4:	f94027e0 	ldr	x0, [sp, #72]
+    37003da8:	b5fffbe0 	cbnz	x0, 37003d24 <xQueueReceive+0x44>
+    37003dac:	97fff6bd 	bl	370018a0 <vPortExitCritical>
+    37003db0:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003db4:	d2800000 	mov	x0, #0x0                   	// #0
+    37003db8:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003dbc:	f9401bf7 	ldr	x23, [sp, #48]
+    37003dc0:	a8c67bfd 	ldp	x29, x30, [sp], #96
+    37003dc4:	d65f03c0 	ret
+    37003dc8:	aa1303e0 	mov	x0, x19
+    37003dcc:	97fffe3d 	bl	370036c0 <prvUnlockQueue>
+    37003dd0:	97fffa68 	bl	37002770 <xTaskResumeAll>
+    37003dd4:	97fff6a7 	bl	37001870 <vPortEnterCritical>
+    37003dd8:	f9403a60 	ldr	x0, [x19, #112]
+    37003ddc:	b4fffe80 	cbz	x0, 37003dac <xQueueReceive+0xcc>
+    37003de0:	97fff6b0 	bl	370018a0 <vPortExitCritical>
+    37003de4:	17ffffed 	b	37003d98 <xQueueReceive+0xb8>
+    37003de8:	97fff6ae 	bl	370018a0 <vPortExitCritical>
+    37003dec:	aa1303e0 	mov	x0, x19
+    37003df0:	97fffe34 	bl	370036c0 <prvUnlockQueue>
+    37003df4:	97fffa5f 	bl	37002770 <xTaskResumeAll>
+    37003df8:	17ffffe8 	b	37003d98 <xQueueReceive+0xb8>
+    37003dfc:	d4000001 	svc	#0x0
+    37003e00:	17ffffe6 	b	37003d98 <xQueueReceive+0xb8>
+    37003e04:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003e08:	aa1303e0 	mov	x0, x19
+    37003e0c:	aa1703e1 	mov	x1, x23
+    37003e10:	d1000694 	sub	x20, x20, #0x1
+    37003e14:	97fffddb 	bl	37003580 <prvCopyDataFromQueue>
+    37003e18:	f9003a74 	str	x20, [x19, #112]
+    37003e1c:	f9401260 	ldr	x0, [x19, #32]
+    37003e20:	b50000e0 	cbnz	x0, 37003e3c <xQueueReceive+0x15c>
+    37003e24:	97fff69f 	bl	370018a0 <vPortExitCritical>
+    37003e28:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003e2c:	d2800020 	mov	x0, #0x1                   	// #1
+    37003e30:	f9401bf7 	ldr	x23, [sp, #48]
+    37003e34:	a8c67bfd 	ldp	x29, x30, [sp], #96
+    37003e38:	d65f03c0 	ret
+    37003e3c:	91008260 	add	x0, x19, #0x20
+    37003e40:	97fffb10 	bl	37002a80 <xTaskRemoveFromEventList>
+    37003e44:	b4ffff00 	cbz	x0, 37003e24 <xQueueReceive+0x144>
+    37003e48:	d4000001 	svc	#0x0
+    37003e4c:	17fffff6 	b	37003e24 <xQueueReceive+0x144>
+
+0000000037003e50 <xQueueSemaphoreTake>:
+    37003e50:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+    37003e54:	910003fd 	mov	x29, sp
+    37003e58:	a90153f3 	stp	x19, x20, [sp, #16]
+    37003e5c:	aa0003f3 	mov	x19, x0
+    37003e60:	d2800014 	mov	x20, #0x0                   	// #0
+    37003e64:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37003e68:	910143f5 	add	x21, sp, #0x50
+    37003e6c:	910123f6 	add	x22, sp, #0x48
+    37003e70:	f9001bf7 	str	x23, [sp, #48]
+    37003e74:	d2800017 	mov	x23, #0x0                   	// #0
+    37003e78:	f90027e1 	str	x1, [sp, #72]
+    37003e7c:	97fff67d 	bl	37001870 <vPortEnterCritical>
+    37003e80:	f9403a61 	ldr	x1, [x19, #112]
+    37003e84:	b5000501 	cbnz	x1, 37003f24 <xQueueSemaphoreTake+0xd4>
+    37003e88:	f94027e0 	ldr	x0, [sp, #72]
+    37003e8c:	b4000ac0 	cbz	x0, 37003fe4 <xQueueSemaphoreTake+0x194>
+    37003e90:	b4000814 	cbz	x20, 37003f90 <xQueueSemaphoreTake+0x140>
+    37003e94:	97fff683 	bl	370018a0 <vPortExitCritical>
+    37003e98:	97fff98e 	bl	370024d0 <vTaskSuspendAll>
+    37003e9c:	97fff675 	bl	37001870 <vPortEnterCritical>
+    37003ea0:	39422261 	ldrb	w1, [x19, #136]
+    37003ea4:	13001c21 	sxtb	w1, w1
+    37003ea8:	3100043f 	cmn	w1, #0x1
+    37003eac:	54000041 	b.ne	37003eb4 <xQueueSemaphoreTake+0x64>  // b.any
+    37003eb0:	3902227f 	strb	wzr, [x19, #136]
+    37003eb4:	39422661 	ldrb	w1, [x19, #137]
+    37003eb8:	13001c21 	sxtb	w1, w1
+    37003ebc:	3100043f 	cmn	w1, #0x1
+    37003ec0:	54000041 	b.ne	37003ec8 <xQueueSemaphoreTake+0x78>  // b.any
+    37003ec4:	3902267f 	strb	wzr, [x19, #137]
+    37003ec8:	97fff676 	bl	370018a0 <vPortExitCritical>
+    37003ecc:	aa1603e1 	mov	x1, x22
+    37003ed0:	aa1503e0 	mov	x0, x21
+    37003ed4:	97fffb57 	bl	37002c30 <xTaskCheckForTimeOut>
+    37003ed8:	b5000400 	cbnz	x0, 37003f58 <xQueueSemaphoreTake+0x108>
+    37003edc:	97fff665 	bl	37001870 <vPortEnterCritical>
+    37003ee0:	f9403a60 	ldr	x0, [x19, #112]
+    37003ee4:	b5000620 	cbnz	x0, 37003fa8 <xQueueSemaphoreTake+0x158>
+    37003ee8:	97fff66e 	bl	370018a0 <vPortExitCritical>
+    37003eec:	f9400260 	ldr	x0, [x19]
+    37003ef0:	b40007e0 	cbz	x0, 37003fec <xQueueSemaphoreTake+0x19c>
+    37003ef4:	f94027e1 	ldr	x1, [sp, #72]
+    37003ef8:	91012260 	add	x0, x19, #0x48
+    37003efc:	97fffab1 	bl	370029c0 <vTaskPlaceOnEventList>
+    37003f00:	aa1303e0 	mov	x0, x19
+    37003f04:	97fffdef 	bl	370036c0 <prvUnlockQueue>
+    37003f08:	97fffa1a 	bl	37002770 <xTaskResumeAll>
+    37003f0c:	b5000040 	cbnz	x0, 37003f14 <xQueueSemaphoreTake+0xc4>
+    37003f10:	d4000001 	svc	#0x0
+    37003f14:	d2800034 	mov	x20, #0x1                   	// #1
+    37003f18:	97fff656 	bl	37001870 <vPortEnterCritical>
+    37003f1c:	f9403a61 	ldr	x1, [x19, #112]
+    37003f20:	b4fffb41 	cbz	x1, 37003e88 <xQueueSemaphoreTake+0x38>
+    37003f24:	f9400260 	ldr	x0, [x19]
+    37003f28:	d1000421 	sub	x1, x1, #0x1
+    37003f2c:	f9003a61 	str	x1, [x19, #112]
+    37003f30:	b4000740 	cbz	x0, 37004018 <xQueueSemaphoreTake+0x1c8>
+    37003f34:	f9401260 	ldr	x0, [x19, #32]
+    37003f38:	b5000660 	cbnz	x0, 37004004 <xQueueSemaphoreTake+0x1b4>
+    37003f3c:	97fff659 	bl	370018a0 <vPortExitCritical>
+    37003f40:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003f44:	d2800020 	mov	x0, #0x1                   	// #1
+    37003f48:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003f4c:	f9401bf7 	ldr	x23, [sp, #48]
+    37003f50:	a8c67bfd 	ldp	x29, x30, [sp], #96
+    37003f54:	d65f03c0 	ret
+    37003f58:	aa1303e0 	mov	x0, x19
+    37003f5c:	97fffdd9 	bl	370036c0 <prvUnlockQueue>
+    37003f60:	97fffa04 	bl	37002770 <xTaskResumeAll>
+    37003f64:	97fff643 	bl	37001870 <vPortEnterCritical>
+    37003f68:	f9403a60 	ldr	x0, [x19, #112]
+    37003f6c:	b5000180 	cbnz	x0, 37003f9c <xQueueSemaphoreTake+0x14c>
+    37003f70:	97fff64c 	bl	370018a0 <vPortExitCritical>
+    37003f74:	b5000277 	cbnz	x23, 37003fc0 <xQueueSemaphoreTake+0x170>
+    37003f78:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37003f7c:	d2800000 	mov	x0, #0x0                   	// #0
+    37003f80:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37003f84:	f9401bf7 	ldr	x23, [sp, #48]
+    37003f88:	a8c67bfd 	ldp	x29, x30, [sp], #96
+    37003f8c:	d65f03c0 	ret
+    37003f90:	aa1503e0 	mov	x0, x21
+    37003f94:	97fffb1f 	bl	37002c10 <vTaskInternalSetTimeOutState>
+    37003f98:	17ffffbf 	b	37003e94 <xQueueSemaphoreTake+0x44>
+    37003f9c:	d2800034 	mov	x20, #0x1                   	// #1
+    37003fa0:	97fff640 	bl	370018a0 <vPortExitCritical>
+    37003fa4:	17ffffdd 	b	37003f18 <xQueueSemaphoreTake+0xc8>
+    37003fa8:	97fff63e 	bl	370018a0 <vPortExitCritical>
+    37003fac:	d2800034 	mov	x20, #0x1                   	// #1
+    37003fb0:	aa1303e0 	mov	x0, x19
+    37003fb4:	97fffdc3 	bl	370036c0 <prvUnlockQueue>
+    37003fb8:	97fff9ee 	bl	37002770 <xTaskResumeAll>
+    37003fbc:	17ffffd7 	b	37003f18 <xQueueSemaphoreTake+0xc8>
+    37003fc0:	97fff62c 	bl	37001870 <vPortEnterCritical>
+    37003fc4:	f9402661 	ldr	x1, [x19, #72]
+    37003fc8:	b40000a1 	cbz	x1, 37003fdc <xQueueSemaphoreTake+0x18c>
+    37003fcc:	f9403260 	ldr	x0, [x19, #96]
+    37003fd0:	d2800101 	mov	x1, #0x8                   	// #8
+    37003fd4:	f9400000 	ldr	x0, [x0]
+    37003fd8:	cb000021 	sub	x1, x1, x0
+    37003fdc:	f9400660 	ldr	x0, [x19, #8]
+    37003fe0:	97fffbb8 	bl	37002ec0 <vTaskPriorityDisinheritAfterTimeout>
+    37003fe4:	97fff62f 	bl	370018a0 <vPortExitCritical>
+    37003fe8:	17ffffe4 	b	37003f78 <xQueueSemaphoreTake+0x128>
+    37003fec:	97fff621 	bl	37001870 <vPortEnterCritical>
+    37003ff0:	f9400660 	ldr	x0, [x19, #8]
+    37003ff4:	97fffb4f 	bl	37002d30 <xTaskPriorityInherit>
+    37003ff8:	aa0003f7 	mov	x23, x0
+    37003ffc:	97fff629 	bl	370018a0 <vPortExitCritical>
+    37004000:	17ffffbd 	b	37003ef4 <xQueueSemaphoreTake+0xa4>
+    37004004:	91008260 	add	x0, x19, #0x20
+    37004008:	97fffa9e 	bl	37002a80 <xTaskRemoveFromEventList>
+    3700400c:	b4fff980 	cbz	x0, 37003f3c <xQueueSemaphoreTake+0xec>
+    37004010:	d4000001 	svc	#0x0
+    37004014:	17ffffca 	b	37003f3c <xQueueSemaphoreTake+0xec>
+    37004018:	97fffbea 	bl	37002fc0 <pvTaskIncrementMutexHeldCount>
+    3700401c:	f9000660 	str	x0, [x19, #8]
+    37004020:	17ffffc5 	b	37003f34 <xQueueSemaphoreTake+0xe4>
+    37004024:	d503201f 	nop
+    37004028:	d503201f 	nop
+    3700402c:	d503201f 	nop
+
+0000000037004030 <xQueuePeek>:
+    37004030:	a9bb7bfd 	stp	x29, x30, [sp, #-80]!
+    37004034:	910003fd 	mov	x29, sp
+    37004038:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700403c:	aa0003f3 	mov	x19, x0
+    37004040:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37004044:	aa0103f6 	mov	x22, x1
+    37004048:	f9001fe2 	str	x2, [sp, #56]
+    3700404c:	97fff609 	bl	37001870 <vPortEnterCritical>
+    37004050:	f9403a60 	ldr	x0, [x19, #112]
+    37004054:	b50007e0 	cbnz	x0, 37004150 <xQueuePeek+0x120>
+    37004058:	f9401fe0 	ldr	x0, [sp, #56]
+    3700405c:	b4000500 	cbz	x0, 370040fc <xQueuePeek+0xcc>
+    37004060:	9100e3f5 	add	x21, sp, #0x38
+    37004064:	910103f4 	add	x20, sp, #0x40
+    37004068:	aa1403e0 	mov	x0, x20
+    3700406c:	97fffae9 	bl	37002c10 <vTaskInternalSetTimeOutState>
+    37004070:	97fff60c 	bl	370018a0 <vPortExitCritical>
+    37004074:	97fff917 	bl	370024d0 <vTaskSuspendAll>
+    37004078:	97fff5fe 	bl	37001870 <vPortEnterCritical>
+    3700407c:	39422260 	ldrb	w0, [x19, #136]
+    37004080:	13001c00 	sxtb	w0, w0
+    37004084:	3100041f 	cmn	w0, #0x1
+    37004088:	54000041 	b.ne	37004090 <xQueuePeek+0x60>  // b.any
+    3700408c:	3902227f 	strb	wzr, [x19, #136]
+    37004090:	39422660 	ldrb	w0, [x19, #137]
+    37004094:	13001c00 	sxtb	w0, w0
+    37004098:	3100041f 	cmn	w0, #0x1
+    3700409c:	54000041 	b.ne	370040a4 <xQueuePeek+0x74>  // b.any
+    370040a0:	3902267f 	strb	wzr, [x19, #137]
+    370040a4:	97fff5ff 	bl	370018a0 <vPortExitCritical>
+    370040a8:	aa1503e1 	mov	x1, x21
+    370040ac:	aa1403e0 	mov	x0, x20
+    370040b0:	97fffae0 	bl	37002c30 <xTaskCheckForTimeOut>
+    370040b4:	b5000300 	cbnz	x0, 37004114 <xQueuePeek+0xe4>
+    370040b8:	97fff5ee 	bl	37001870 <vPortEnterCritical>
+    370040bc:	f9403a60 	ldr	x0, [x19, #112]
+    370040c0:	b50003a0 	cbnz	x0, 37004134 <xQueuePeek+0x104>
+    370040c4:	97fff5f7 	bl	370018a0 <vPortExitCritical>
+    370040c8:	f9401fe1 	ldr	x1, [sp, #56]
+    370040cc:	91012260 	add	x0, x19, #0x48
+    370040d0:	97fffa3c 	bl	370029c0 <vTaskPlaceOnEventList>
+    370040d4:	aa1303e0 	mov	x0, x19
+    370040d8:	97fffd7a 	bl	370036c0 <prvUnlockQueue>
+    370040dc:	97fff9a5 	bl	37002770 <xTaskResumeAll>
+    370040e0:	b4000340 	cbz	x0, 37004148 <xQueuePeek+0x118>
+    370040e4:	d503201f 	nop
+    370040e8:	97fff5e2 	bl	37001870 <vPortEnterCritical>
+    370040ec:	f9403a60 	ldr	x0, [x19, #112]
+    370040f0:	b5000300 	cbnz	x0, 37004150 <xQueuePeek+0x120>
+    370040f4:	f9401fe0 	ldr	x0, [sp, #56]
+    370040f8:	b5fffbc0 	cbnz	x0, 37004070 <xQueuePeek+0x40>
+    370040fc:	97fff5e9 	bl	370018a0 <vPortExitCritical>
+    37004100:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004104:	d2800000 	mov	x0, #0x0                   	// #0
+    37004108:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700410c:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    37004110:	d65f03c0 	ret
+    37004114:	aa1303e0 	mov	x0, x19
+    37004118:	97fffd6a 	bl	370036c0 <prvUnlockQueue>
+    3700411c:	97fff995 	bl	37002770 <xTaskResumeAll>
+    37004120:	97fff5d4 	bl	37001870 <vPortEnterCritical>
+    37004124:	f9403a60 	ldr	x0, [x19, #112]
+    37004128:	b4fffea0 	cbz	x0, 370040fc <xQueuePeek+0xcc>
+    3700412c:	97fff5dd 	bl	370018a0 <vPortExitCritical>
+    37004130:	17ffffee 	b	370040e8 <xQueuePeek+0xb8>
+    37004134:	97fff5db 	bl	370018a0 <vPortExitCritical>
+    37004138:	aa1303e0 	mov	x0, x19
+    3700413c:	97fffd61 	bl	370036c0 <prvUnlockQueue>
+    37004140:	97fff98c 	bl	37002770 <xTaskResumeAll>
+    37004144:	17ffffe9 	b	370040e8 <xQueuePeek+0xb8>
+    37004148:	d4000001 	svc	#0x0
+    3700414c:	17ffffe7 	b	370040e8 <xQueuePeek+0xb8>
+    37004150:	f9400e74 	ldr	x20, [x19, #24]
+    37004154:	aa1303e0 	mov	x0, x19
+    37004158:	aa1603e1 	mov	x1, x22
+    3700415c:	97fffd09 	bl	37003580 <prvCopyDataFromQueue>
+    37004160:	f9402660 	ldr	x0, [x19, #72]
+    37004164:	f9000e74 	str	x20, [x19, #24]
+    37004168:	b50000e0 	cbnz	x0, 37004184 <xQueuePeek+0x154>
+    3700416c:	97fff5cd 	bl	370018a0 <vPortExitCritical>
+    37004170:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004174:	d2800020 	mov	x0, #0x1                   	// #1
+    37004178:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    3700417c:	a8c57bfd 	ldp	x29, x30, [sp], #80
+    37004180:	d65f03c0 	ret
+    37004184:	91012260 	add	x0, x19, #0x48
+    37004188:	97fffa3e 	bl	37002a80 <xTaskRemoveFromEventList>
+    3700418c:	b4ffff00 	cbz	x0, 3700416c <xQueuePeek+0x13c>
+    37004190:	d4000001 	svc	#0x0
+    37004194:	17fffff6 	b	3700416c <xQueuePeek+0x13c>
+    37004198:	d503201f 	nop
+    3700419c:	d503201f 	nop
+
+00000000370041a0 <xQueueReceiveFromISR>:
+    370041a0:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    370041a4:	910003fd 	mov	x29, sp
+    370041a8:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370041ac:	f9403815 	ldr	x21, [x0, #112]
+    370041b0:	b50000b5 	cbnz	x21, 370041c4 <xQueueReceiveFromISR+0x24>
+    370041b4:	d2800000 	mov	x0, #0x0                   	// #0
+    370041b8:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    370041bc:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370041c0:	d65f03c0 	ret
+    370041c4:	a90153f3 	stp	x19, x20, [sp, #16]
+    370041c8:	aa0003f3 	mov	x19, x0
+    370041cc:	aa0203f4 	mov	x20, x2
+    370041d0:	f9001bf7 	str	x23, [sp, #48]
+    370041d4:	d10006b5 	sub	x21, x21, #0x1
+    370041d8:	39422016 	ldrb	w22, [x0, #136]
+    370041dc:	97fffce9 	bl	37003580 <prvCopyDataFromQueue>
+    370041e0:	f9003a75 	str	x21, [x19, #112]
+    370041e4:	13001ed7 	sxtb	w23, w22
+    370041e8:	310006ff 	cmn	w23, #0x1
+    370041ec:	54000100 	b.eq	3700420c <xQueueReceiveFromISR+0x6c>  // b.none
+    370041f0:	110006d6 	add	w22, w22, #0x1
+    370041f4:	13001ed6 	sxtb	w22, w22
+    370041f8:	39022276 	strb	w22, [x19, #136]
+    370041fc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004200:	d2800020 	mov	x0, #0x1                   	// #1
+    37004204:	f9401bf7 	ldr	x23, [sp, #48]
+    37004208:	17ffffec 	b	370041b8 <xQueueReceiveFromISR+0x18>
+    3700420c:	f9401260 	ldr	x0, [x19, #32]
+    37004210:	b4ffff60 	cbz	x0, 370041fc <xQueueReceiveFromISR+0x5c>
+    37004214:	91008260 	add	x0, x19, #0x20
+    37004218:	97fffa1a 	bl	37002a80 <xTaskRemoveFromEventList>
+    3700421c:	f100029f 	cmp	x20, #0x0
+    37004220:	fa401804 	ccmp	x0, #0x0, #0x4, ne	// ne = any
+    37004224:	54fffec0 	b.eq	370041fc <xQueueReceiveFromISR+0x5c>  // b.none
+    37004228:	d2800020 	mov	x0, #0x1                   	// #1
+    3700422c:	f9000280 	str	x0, [x20]
+    37004230:	17fffff3 	b	370041fc <xQueueReceiveFromISR+0x5c>
+    37004234:	d503201f 	nop
+    37004238:	d503201f 	nop
+    3700423c:	d503201f 	nop
+
+0000000037004240 <xQueuePeekFromISR>:
+    37004240:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37004244:	910003fd 	mov	x29, sp
+    37004248:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700424c:	aa0003f3 	mov	x19, x0
+    37004250:	aa0103e0 	mov	x0, x1
+    37004254:	f9403a61 	ldr	x1, [x19, #112]
+    37004258:	b50000a1 	cbnz	x1, 3700426c <xQueuePeekFromISR+0x2c>
+    3700425c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004260:	d2800000 	mov	x0, #0x0                   	// #0
+    37004264:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37004268:	d65f03c0 	ret
+    3700426c:	f9404262 	ldr	x2, [x19, #128]
+    37004270:	f9400e74 	ldr	x20, [x19, #24]
+    37004274:	b4000122 	cbz	x2, 37004298 <xQueuePeekFromISR+0x58>
+    37004278:	f9400663 	ldr	x3, [x19, #8]
+    3700427c:	8b020281 	add	x1, x20, x2
+    37004280:	f9000e61 	str	x1, [x19, #24]
+    37004284:	eb03003f 	cmp	x1, x3
+    37004288:	54000063 	b.cc	37004294 <xQueuePeekFromISR+0x54>  // b.lo, b.ul, b.last
+    3700428c:	f9400261 	ldr	x1, [x19]
+    37004290:	f9000e61 	str	x1, [x19, #24]
+    37004294:	97fff59f 	bl	37001910 <memcpy>
+    37004298:	f9000e74 	str	x20, [x19, #24]
+    3700429c:	d2800020 	mov	x0, #0x1                   	// #1
+    370042a0:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370042a4:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370042a8:	d65f03c0 	ret
+    370042ac:	d503201f 	nop
+
+00000000370042b0 <uxQueueMessagesWaiting>:
+    370042b0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370042b4:	910003fd 	mov	x29, sp
+    370042b8:	f9000bf3 	str	x19, [sp, #16]
+    370042bc:	aa0003f3 	mov	x19, x0
+    370042c0:	97fff56c 	bl	37001870 <vPortEnterCritical>
+    370042c4:	f9403a73 	ldr	x19, [x19, #112]
+    370042c8:	97fff576 	bl	370018a0 <vPortExitCritical>
+    370042cc:	aa1303e0 	mov	x0, x19
+    370042d0:	f9400bf3 	ldr	x19, [sp, #16]
+    370042d4:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370042d8:	d65f03c0 	ret
+    370042dc:	d503201f 	nop
+
+00000000370042e0 <uxQueueSpacesAvailable>:
+    370042e0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370042e4:	910003fd 	mov	x29, sp
+    370042e8:	f9000bf3 	str	x19, [sp, #16]
+    370042ec:	aa0003f3 	mov	x19, x0
+    370042f0:	97fff560 	bl	37001870 <vPortEnterCritical>
+    370042f4:	f9403a60 	ldr	x0, [x19, #112]
+    370042f8:	f9403e73 	ldr	x19, [x19, #120]
+    370042fc:	cb000273 	sub	x19, x19, x0
+    37004300:	97fff568 	bl	370018a0 <vPortExitCritical>
+    37004304:	aa1303e0 	mov	x0, x19
+    37004308:	f9400bf3 	ldr	x19, [sp, #16]
+    3700430c:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37004310:	d65f03c0 	ret
+    37004314:	d503201f 	nop
+    37004318:	d503201f 	nop
+    3700431c:	d503201f 	nop
+
+0000000037004320 <uxQueueMessagesWaitingFromISR>:
+    37004320:	f9403800 	ldr	x0, [x0, #112]
+    37004324:	d65f03c0 	ret
+    37004328:	d503201f 	nop
+    3700432c:	d503201f 	nop
+
+0000000037004330 <vQueueDelete>:
+    37004330:	140001ec 	b	37004ae0 <vPortFree>
+    37004334:	d503201f 	nop
+    37004338:	d503201f 	nop
+    3700433c:	d503201f 	nop
+
+0000000037004340 <xQueueIsQueueEmptyFromISR>:
+    37004340:	f9403800 	ldr	x0, [x0, #112]
+    37004344:	f100001f 	cmp	x0, #0x0
+    37004348:	9a9f17e0 	cset	x0, eq	// eq = none
+    3700434c:	d65f03c0 	ret
+
+0000000037004350 <xQueueIsQueueFullFromISR>:
+    37004350:	f9403801 	ldr	x1, [x0, #112]
+    37004354:	f9403c00 	ldr	x0, [x0, #120]
+    37004358:	eb01001f 	cmp	x0, x1
+    3700435c:	9a9f17e0 	cset	x0, eq	// eq = none
+    37004360:	d65f03c0 	ret
+    37004364:	d503201f 	nop
+    37004368:	d503201f 	nop
+    3700436c:	d503201f 	nop
+
+0000000037004370 <vQueueWaitForMessageRestricted>:
+    37004370:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37004374:	910003fd 	mov	x29, sp
+    37004378:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700437c:	aa0003f3 	mov	x19, x0
+    37004380:	aa0103f4 	mov	x20, x1
+    37004384:	f90013f5 	str	x21, [sp, #32]
+    37004388:	aa0203f5 	mov	x21, x2
+    3700438c:	97fff539 	bl	37001870 <vPortEnterCritical>
+    37004390:	39422260 	ldrb	w0, [x19, #136]
+    37004394:	13001c00 	sxtb	w0, w0
+    37004398:	3100041f 	cmn	w0, #0x1
+    3700439c:	54000041 	b.ne	370043a4 <vQueueWaitForMessageRestricted+0x34>  // b.any
+    370043a0:	3902227f 	strb	wzr, [x19, #136]
+    370043a4:	39422660 	ldrb	w0, [x19, #137]
+    370043a8:	13001c00 	sxtb	w0, w0
+    370043ac:	3100041f 	cmn	w0, #0x1
+    370043b0:	54000041 	b.ne	370043b8 <vQueueWaitForMessageRestricted+0x48>  // b.any
+    370043b4:	3902267f 	strb	wzr, [x19, #137]
+    370043b8:	97fff53a 	bl	370018a0 <vPortExitCritical>
+    370043bc:	f9403a60 	ldr	x0, [x19, #112]
+    370043c0:	b40000c0 	cbz	x0, 370043d8 <vQueueWaitForMessageRestricted+0x68>
+    370043c4:	f94013f5 	ldr	x21, [sp, #32]
+    370043c8:	aa1303e0 	mov	x0, x19
+    370043cc:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370043d0:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370043d4:	17fffcbb 	b	370036c0 <prvUnlockQueue>
+    370043d8:	aa1503e2 	mov	x2, x21
+    370043dc:	aa1403e1 	mov	x1, x20
+    370043e0:	91012260 	add	x0, x19, #0x48
+    370043e4:	97fff997 	bl	37002a40 <vTaskPlaceOnEventListRestricted>
+    370043e8:	f94013f5 	ldr	x21, [sp, #32]
+    370043ec:	aa1303e0 	mov	x0, x19
+    370043f0:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370043f4:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    370043f8:	17fffcb2 	b	370036c0 <prvUnlockQueue>
+    370043fc:	00000000 	udf	#0
+
+0000000037004400 <prvCheckForValidListAndQueue>:
+    37004400:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    37004404:	910003fd 	mov	x29, sp
+    37004408:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700440c:	97fff519 	bl	37001870 <vPortEnterCritical>
+    37004410:	d0000013 	adrp	x19, 37006000 <g_vector_table+0x60>
+    37004414:	f941fa60 	ldr	x0, [x19, #1008]
+    37004418:	b4000080 	cbz	x0, 37004428 <prvCheckForValidListAndQueue+0x28>
+    3700441c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004420:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    37004424:	17fff51f 	b	370018a0 <vPortExitCritical>
+    37004428:	910fc274 	add	x20, x19, #0x3f0
+    3700442c:	a9025bf5 	stp	x21, x22, [sp, #32]
+    37004430:	91002296 	add	x22, x20, #0x8
+    37004434:	9100c295 	add	x21, x20, #0x30
+    37004438:	aa1603e0 	mov	x0, x22
+    3700443c:	97fff701 	bl	37002040 <vListInitialise>
+    37004440:	aa1503e0 	mov	x0, x21
+    37004444:	97fff6ff 	bl	37002040 <vListInitialise>
+    37004448:	52800002 	mov	w2, #0x0                   	// #0
+    3700444c:	d2800301 	mov	x1, #0x18                  	// #24
+    37004450:	d28000a0 	mov	x0, #0x5                   	// #5
+    37004454:	a905d696 	stp	x22, x21, [x20, #88]
+    37004458:	97fffcfe 	bl	37003850 <xQueueGenericCreate>
+    3700445c:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37004460:	f901fa60 	str	x0, [x19, #1008]
+    37004464:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004468:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    3700446c:	17fff50d 	b	370018a0 <vPortExitCritical>
+
+0000000037004470 <xTimerCreateTimerTask>:
+    37004470:	a9bf7bfd 	stp	x29, x30, [sp, #-16]!
+    37004474:	910003fd 	mov	x29, sp
+    37004478:	97ffffe2 	bl	37004400 <prvCheckForValidListAndQueue>
+    3700447c:	d0000000 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37004480:	910fc005 	add	x5, x0, #0x3f0
+    37004484:	f941f800 	ldr	x0, [x0, #1008]
+    37004488:	b4000160 	cbz	x0, 370044b4 <xTimerCreateTimerTask+0x44>
+    3700448c:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    37004490:	9101a0a5 	add	x5, x5, #0x68
+    37004494:	90000001 	adrp	x1, 37004000 <xQueueSemaphoreTake+0x1b0>
+    37004498:	90000000 	adrp	x0, 37004000 <xQueueSemaphoreTake+0x1b0>
+    3700449c:	912ec021 	add	x1, x1, #0xbb0
+    370044a0:	911a8000 	add	x0, x0, #0x6a0
+    370044a4:	d28000e4 	mov	x4, #0x7                   	// #7
+    370044a8:	d2800003 	mov	x3, #0x0                   	// #0
+    370044ac:	52803202 	mov	w2, #0x190                 	// #400
+    370044b0:	17fff758 	b	37002210 <xTaskCreate>
+    370044b4:	d2800000 	mov	x0, #0x0                   	// #0
+    370044b8:	a8c17bfd 	ldp	x29, x30, [sp], #16
+    370044bc:	d65f03c0 	ret
+
+00000000370044c0 <xTimerCreate>:
+    370044c0:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    370044c4:	910003fd 	mov	x29, sp
+    370044c8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370044cc:	aa0403f4 	mov	x20, x4
+    370044d0:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370044d4:	aa0203f6 	mov	x22, x2
+    370044d8:	aa0303f5 	mov	x21, x3
+    370044dc:	a90363f7 	stp	x23, x24, [sp, #48]
+    370044e0:	aa0003f7 	mov	x23, x0
+    370044e4:	aa0103f8 	mov	x24, x1
+    370044e8:	d2800a00 	mov	x0, #0x50                  	// #80
+    370044ec:	94000159 	bl	37004a50 <pvPortMalloc>
+    370044f0:	aa0003f3 	mov	x19, x0
+    370044f4:	b40000e0 	cbz	x0, 37004510 <xTimerCreate+0x50>
+    370044f8:	97ffffc2 	bl	37004400 <prvCheckForValidListAndQueue>
+    370044fc:	f9000277 	str	x23, [x19]
+    37004500:	a9035a78 	stp	x24, x22, [x19, #48]
+    37004504:	91002260 	add	x0, x19, #0x8
+    37004508:	a9045275 	stp	x21, x20, [x19, #64]
+    3700450c:	97fff6d5 	bl	37002060 <vListInitialiseItem>
+    37004510:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37004514:	aa1303e0 	mov	x0, x19
+    37004518:	a94153f3 	ldp	x19, x20, [sp, #16]
+    3700451c:	a94363f7 	ldp	x23, x24, [sp, #48]
+    37004520:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37004524:	d65f03c0 	ret
+    37004528:	d503201f 	nop
+    3700452c:	d503201f 	nop
+
+0000000037004530 <xTimerGenericCommand>:
+    37004530:	a9bc7bfd 	stp	x29, x30, [sp, #-64]!
+    37004534:	910003fd 	mov	x29, sp
+    37004538:	a90153f3 	stp	x19, x20, [sp, #16]
+    3700453c:	d0000014 	adrp	x20, 37006000 <g_vector_table+0x60>
+    37004540:	f941fa86 	ldr	x6, [x20, #1008]
+    37004544:	b4000326 	cbz	x6, 370045a8 <xTimerGenericCommand+0x78>
+    37004548:	a9028be1 	stp	x1, x2, [sp, #40]
+    3700454c:	f100143f 	cmp	x1, #0x5
+    37004550:	f9001fe0 	str	x0, [sp, #56]
+    37004554:	540001ac 	b.gt	37004588 <xTimerGenericCommand+0x58>
+    37004558:	aa0403f3 	mov	x19, x4
+    3700455c:	97fff9e9 	bl	37002d00 <xTaskGetSchedulerState>
+    37004560:	f100081f 	cmp	x0, #0x2
+    37004564:	f941fa80 	ldr	x0, [x20, #1008]
+    37004568:	54000280 	b.eq	370045b8 <xTimerGenericCommand+0x88>  // b.none
+    3700456c:	9100a3e1 	add	x1, sp, #0x28
+    37004570:	d2800003 	mov	x3, #0x0                   	// #0
+    37004574:	d2800002 	mov	x2, #0x0                   	// #0
+    37004578:	97fffcfa 	bl	37003960 <xQueueGenericSend>
+    3700457c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004580:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    37004584:	d65f03c0 	ret
+    37004588:	aa0303e2 	mov	x2, x3
+    3700458c:	9100a3e1 	add	x1, sp, #0x28
+    37004590:	aa0603e0 	mov	x0, x6
+    37004594:	d2800003 	mov	x3, #0x0                   	// #0
+    37004598:	97fffd86 	bl	37003bb0 <xQueueGenericSendFromISR>
+    3700459c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370045a0:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370045a4:	d65f03c0 	ret
+    370045a8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370045ac:	d2800000 	mov	x0, #0x0                   	// #0
+    370045b0:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370045b4:	d65f03c0 	ret
+    370045b8:	aa1303e2 	mov	x2, x19
+    370045bc:	9100a3e1 	add	x1, sp, #0x28
+    370045c0:	d2800003 	mov	x3, #0x0                   	// #0
+    370045c4:	97fffce7 	bl	37003960 <xQueueGenericSend>
+    370045c8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    370045cc:	a8c47bfd 	ldp	x29, x30, [sp], #64
+    370045d0:	d65f03c0 	ret
+    370045d4:	d503201f 	nop
+    370045d8:	d503201f 	nop
+    370045dc:	d503201f 	nop
+
+00000000370045e0 <prvSwitchTimerLists>:
+    370045e0:	a9bd7bfd 	stp	x29, x30, [sp, #-48]!
+    370045e4:	910003fd 	mov	x29, sp
+    370045e8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370045ec:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370045f0:	d0000015 	adrp	x21, 37006000 <g_vector_table+0x60>
+    370045f4:	910fc2b5 	add	x21, x21, #0x3f0
+    370045f8:	1400000d 	b	3700462c <prvSwitchTimerLists+0x4c>
+    370045fc:	f9400c00 	ldr	x0, [x0, #24]
+    37004600:	f9400c13 	ldr	x19, [x0, #24]
+    37004604:	f9400016 	ldr	x22, [x0]
+    37004608:	91002274 	add	x20, x19, #0x8
+    3700460c:	aa1403e0 	mov	x0, x20
+    37004610:	97fff6bc 	bl	37002100 <uxListRemove>
+    37004614:	f9402661 	ldr	x1, [x19, #72]
+    37004618:	aa1303e0 	mov	x0, x19
+    3700461c:	d63f0020 	blr	x1
+    37004620:	f9401e60 	ldr	x0, [x19, #56]
+    37004624:	f100041f 	cmp	x0, #0x1
+    37004628:	54000140 	b.eq	37004650 <prvSwitchTimerLists+0x70>  // b.none
+    3700462c:	f9402ea0 	ldr	x0, [x21, #88]
+    37004630:	f9400001 	ldr	x1, [x0]
+    37004634:	b5fffe41 	cbnz	x1, 370045fc <prvSwitchTimerLists+0x1c>
+    37004638:	f94032a1 	ldr	x1, [x21, #96]
+    3700463c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004640:	a90582a1 	stp	x1, x0, [x21, #88]
+    37004644:	a9425bf5 	ldp	x21, x22, [sp, #32]
+    37004648:	a8c37bfd 	ldp	x29, x30, [sp], #48
+    3700464c:	d65f03c0 	ret
+    37004650:	f9401a63 	ldr	x3, [x19, #48]
+    37004654:	aa1403e1 	mov	x1, x20
+    37004658:	aa1603e2 	mov	x2, x22
+    3700465c:	aa1303e0 	mov	x0, x19
+    37004660:	8b0302c3 	add	x3, x22, x3
+    37004664:	d2800004 	mov	x4, #0x0                   	// #0
+    37004668:	eb0302df 	cmp	x22, x3
+    3700466c:	540000c2 	b.cs	37004684 <prvSwitchTimerLists+0xa4>  // b.hs, b.nlast
+    37004670:	f9402ea0 	ldr	x0, [x21, #88]
+    37004674:	f9000663 	str	x3, [x19, #8]
+    37004678:	f9001273 	str	x19, [x19, #32]
+    3700467c:	97fff689 	bl	370020a0 <vListInsert>
+    37004680:	17ffffeb 	b	3700462c <prvSwitchTimerLists+0x4c>
+    37004684:	d2800003 	mov	x3, #0x0                   	// #0
+    37004688:	d2800001 	mov	x1, #0x0                   	// #0
+    3700468c:	97ffffa9 	bl	37004530 <xTimerGenericCommand>
+    37004690:	17ffffe7 	b	3700462c <prvSwitchTimerLists+0x4c>
+    37004694:	d503201f 	nop
+    37004698:	d503201f 	nop
+    3700469c:	d503201f 	nop
+
+00000000370046a0 <prvTimerTask>:
+    370046a0:	a9ba7bfd 	stp	x29, x30, [sp, #-96]!
+    370046a4:	910003fd 	mov	x29, sp
+    370046a8:	a90153f3 	stp	x19, x20, [sp, #16]
+    370046ac:	d0000013 	adrp	x19, 37006000 <g_vector_table+0x60>
+    370046b0:	910123f4 	add	x20, sp, #0x48
+    370046b4:	910fc273 	add	x19, x19, #0x3f0
+    370046b8:	a9025bf5 	stp	x21, x22, [sp, #32]
+    370046bc:	a90363f7 	stp	x23, x24, [sp, #48]
+    370046c0:	f9402e60 	ldr	x0, [x19, #88]
+    370046c4:	f9400016 	ldr	x22, [x0]
+    370046c8:	b40009b6 	cbz	x22, 370047fc <prvTimerTask+0x15c>
+    370046cc:	f9400c00 	ldr	x0, [x0, #24]
+    370046d0:	f9400016 	ldr	x22, [x0]
+    370046d4:	97fff77f 	bl	370024d0 <vTaskSuspendAll>
+    370046d8:	97fff786 	bl	370024f0 <xTaskGetTickCount>
+    370046dc:	aa0003f5 	mov	x21, x0
+    370046e0:	f9403a61 	ldr	x1, [x19, #112]
+    370046e4:	eb01001f 	cmp	x0, x1
+    370046e8:	54000963 	b.cc	37004814 <prvTimerTask+0x174>  // b.lo, b.ul, b.last
+    370046ec:	f9003a60 	str	x0, [x19, #112]
+    370046f0:	eb0002df 	cmp	x22, x0
+    370046f4:	d2800002 	mov	x2, #0x0                   	// #0
+    370046f8:	54000a08 	b.hi	37004838 <prvTimerTask+0x198>  // b.pmore
+    370046fc:	97fff81d 	bl	37002770 <xTaskResumeAll>
+    37004700:	f9402e60 	ldr	x0, [x19, #88]
+    37004704:	f9400c00 	ldr	x0, [x0, #24]
+    37004708:	f9400c17 	ldr	x23, [x0, #24]
+    3700470c:	910022f8 	add	x24, x23, #0x8
+    37004710:	aa1803e0 	mov	x0, x24
+    37004714:	97fff67b 	bl	37002100 <uxListRemove>
+    37004718:	f9401ee0 	ldr	x0, [x23, #56]
+    3700471c:	f100041f 	cmp	x0, #0x1
+    37004720:	54000f20 	b.eq	37004904 <prvTimerTask+0x264>  // b.none
+    37004724:	f94026e1 	ldr	x1, [x23, #72]
+    37004728:	aa1703e0 	mov	x0, x23
+    3700472c:	d63f0020 	blr	x1
+    37004730:	f9400260 	ldr	x0, [x19]
+    37004734:	aa1403e1 	mov	x1, x20
+    37004738:	d2800002 	mov	x2, #0x0                   	// #0
+    3700473c:	97fffd69 	bl	37003ce0 <xQueueReceive>
+    37004740:	b4fffc00 	cbz	x0, 370046c0 <prvTimerTask+0x20>
+    37004744:	f94027e0 	ldr	x0, [sp, #72]
+    37004748:	b7ffff40 	tbnz	x0, #63, 37004730 <prvTimerTask+0x90>
+    3700474c:	f9402ff6 	ldr	x22, [sp, #88]
+    37004750:	f94016c0 	ldr	x0, [x22, #40]
+    37004754:	b4000060 	cbz	x0, 37004760 <prvTimerTask+0xc0>
+    37004758:	910022c0 	add	x0, x22, #0x8
+    3700475c:	97fff669 	bl	37002100 <uxListRemove>
+    37004760:	97fff764 	bl	370024f0 <xTaskGetTickCount>
+    37004764:	aa0003f5 	mov	x21, x0
+    37004768:	f9403a61 	ldr	x1, [x19, #112]
+    3700476c:	eb01001f 	cmp	x0, x1
+    37004770:	54000923 	b.cc	37004894 <prvTimerTask+0x1f4>  // b.lo, b.ul, b.last
+    37004774:	f94027e0 	ldr	x0, [sp, #72]
+    37004778:	f9003a75 	str	x21, [x19, #112]
+    3700477c:	f100141f 	cmp	x0, #0x5
+    37004780:	54000940 	b.eq	370048a8 <prvTimerTask+0x208>  // b.none
+    37004784:	5400068c 	b.gt	37004854 <prvTimerTask+0x1b4>
+    37004788:	f100081f 	cmp	x0, #0x2
+    3700478c:	5400094c 	b.gt	370048b4 <prvTimerTask+0x214>
+    37004790:	b7fffd00 	tbnz	x0, #63, 37004730 <prvTimerTask+0x90>
+    37004794:	f9401ac1 	ldr	x1, [x22, #48]
+    37004798:	f90012d6 	str	x22, [x22, #32]
+    3700479c:	f9402be0 	ldr	x0, [sp, #80]
+    370047a0:	ab010002 	adds	x2, x0, x1
+    370047a4:	f90006c2 	str	x2, [x22, #8]
+    370047a8:	9a9f37e3 	cset	x3, cs	// cs = hs, nlast
+    370047ac:	eb15005f 	cmp	x2, x21
+    370047b0:	540009c8 	b.hi	370048e8 <prvTimerTask+0x248>  // b.pmore
+    370047b4:	cb0002b5 	sub	x21, x21, x0
+    370047b8:	eb15003f 	cmp	x1, x21
+    370047bc:	54000648 	b.hi	37004884 <prvTimerTask+0x1e4>  // b.pmore
+    370047c0:	f94026c1 	ldr	x1, [x22, #72]
+    370047c4:	aa1603e0 	mov	x0, x22
+    370047c8:	d63f0020 	blr	x1
+    370047cc:	f9401ec0 	ldr	x0, [x22, #56]
+    370047d0:	f100041f 	cmp	x0, #0x1
+    370047d4:	54fffae1 	b.ne	37004730 <prvTimerTask+0x90>  // b.any
+    370047d8:	f9402be5 	ldr	x5, [sp, #80]
+    370047dc:	aa1603e0 	mov	x0, x22
+    370047e0:	f9401ac2 	ldr	x2, [x22, #48]
+    370047e4:	d2800004 	mov	x4, #0x0                   	// #0
+    370047e8:	d2800003 	mov	x3, #0x0                   	// #0
+    370047ec:	d2800001 	mov	x1, #0x0                   	// #0
+    370047f0:	8b0200a2 	add	x2, x5, x2
+    370047f4:	97ffff4f 	bl	37004530 <xTimerGenericCommand>
+    370047f8:	17ffffce 	b	37004730 <prvTimerTask+0x90>
+    370047fc:	97fff735 	bl	370024d0 <vTaskSuspendAll>
+    37004800:	97fff73c 	bl	370024f0 <xTaskGetTickCount>
+    37004804:	aa0003f5 	mov	x21, x0
+    37004808:	f9403a61 	ldr	x1, [x19, #112]
+    3700480c:	eb01001f 	cmp	x0, x1
+    37004810:	540000a2 	b.cs	37004824 <prvTimerTask+0x184>  // b.hs, b.nlast
+    37004814:	97ffff73 	bl	370045e0 <prvSwitchTimerLists>
+    37004818:	f9003a75 	str	x21, [x19, #112]
+    3700481c:	97fff7d5 	bl	37002770 <xTaskResumeAll>
+    37004820:	17ffffc4 	b	37004730 <prvTimerTask+0x90>
+    37004824:	f9403260 	ldr	x0, [x19, #96]
+    37004828:	f9003a75 	str	x21, [x19, #112]
+    3700482c:	f9400000 	ldr	x0, [x0]
+    37004830:	f100001f 	cmp	x0, #0x0
+    37004834:	9a9f17e2 	cset	x2, eq	// eq = none
+    37004838:	f9400260 	ldr	x0, [x19]
+    3700483c:	cb1502c1 	sub	x1, x22, x21
+    37004840:	97fffecc 	bl	37004370 <vQueueWaitForMessageRestricted>
+    37004844:	97fff7cb 	bl	37002770 <xTaskResumeAll>
+    37004848:	b5fff740 	cbnz	x0, 37004730 <prvTimerTask+0x90>
+    3700484c:	d4000001 	svc	#0x0
+    37004850:	17ffffb8 	b	37004730 <prvTimerTask+0x90>
+    37004854:	f1001c1f 	cmp	x0, #0x7
+    37004858:	54fff9ed 	b.le	37004794 <prvTimerTask+0xf4>
+    3700485c:	f100241f 	cmp	x0, #0x9
+    37004860:	54fff681 	b.ne	37004730 <prvTimerTask+0x90>  // b.any
+    37004864:	f9402be0 	ldr	x0, [sp, #80]
+    37004868:	f90012d6 	str	x22, [x22, #32]
+    3700486c:	f9001ac0 	str	x0, [x22, #48]
+    37004870:	8b150001 	add	x1, x0, x21
+    37004874:	f90006c1 	str	x1, [x22, #8]
+    37004878:	eb15003f 	cmp	x1, x21
+    3700487c:	540002e8 	b.hi	370048d8 <prvTimerTask+0x238>  // b.pmore
+    37004880:	b4fff580 	cbz	x0, 37004730 <prvTimerTask+0x90>
+    37004884:	f9403260 	ldr	x0, [x19, #96]
+    37004888:	910022c1 	add	x1, x22, #0x8
+    3700488c:	97fff605 	bl	370020a0 <vListInsert>
+    37004890:	17ffffa8 	b	37004730 <prvTimerTask+0x90>
+    37004894:	97ffff53 	bl	370045e0 <prvSwitchTimerLists>
+    37004898:	f9003a75 	str	x21, [x19, #112]
+    3700489c:	f94027e0 	ldr	x0, [sp, #72]
+    370048a0:	f100141f 	cmp	x0, #0x5
+    370048a4:	54fff701 	b.ne	37004784 <prvTimerTask+0xe4>  // b.any
+    370048a8:	aa1603e0 	mov	x0, x22
+    370048ac:	9400008d 	bl	37004ae0 <vPortFree>
+    370048b0:	17ffffa0 	b	37004730 <prvTimerTask+0x90>
+    370048b4:	f100101f 	cmp	x0, #0x4
+    370048b8:	54fff3c1 	b.ne	37004730 <prvTimerTask+0x90>  // b.any
+    370048bc:	f9402be0 	ldr	x0, [sp, #80]
+    370048c0:	f90012d6 	str	x22, [x22, #32]
+    370048c4:	f9001ac0 	str	x0, [x22, #48]
+    370048c8:	8b150001 	add	x1, x0, x21
+    370048cc:	f90006c1 	str	x1, [x22, #8]
+    370048d0:	eb15003f 	cmp	x1, x21
+    370048d4:	54fffd69 	b.ls	37004880 <prvTimerTask+0x1e0>  // b.plast
+    370048d8:	f9402e60 	ldr	x0, [x19, #88]
+    370048dc:	910022c1 	add	x1, x22, #0x8
+    370048e0:	97fff5f0 	bl	370020a0 <vListInsert>
+    370048e4:	17ffff93 	b	37004730 <prvTimerTask+0x90>
+    370048e8:	f100007f 	cmp	x3, #0x0
+    370048ec:	fa550000 	ccmp	x0, x21, #0x0, eq	// eq = none
+    370048f0:	54fff688 	b.hi	370047c0 <prvTimerTask+0x120>  // b.pmore
+    370048f4:	f9402e60 	ldr	x0, [x19, #88]
+    370048f8:	910022c1 	add	x1, x22, #0x8
+    370048fc:	97fff5e9 	bl	370020a0 <vListInsert>
+    37004900:	17ffff8c 	b	37004730 <prvTimerTask+0x90>
+    37004904:	f9401ae1 	ldr	x1, [x23, #48]
+    37004908:	f90012f7 	str	x23, [x23, #32]
+    3700490c:	8b0102c0 	add	x0, x22, x1
+    37004910:	f90006e0 	str	x0, [x23, #8]
+    37004914:	eb0002bf 	cmp	x21, x0
+    37004918:	540000a2 	b.cs	3700492c <prvTimerTask+0x28c>  // b.hs, b.nlast
+    3700491c:	f9402e60 	ldr	x0, [x19, #88]
+    37004920:	aa1803e1 	mov	x1, x24
+    37004924:	97fff5df 	bl	370020a0 <vListInsert>
+    37004928:	17ffff7f 	b	37004724 <prvTimerTask+0x84>
+    3700492c:	cb1602b5 	sub	x21, x21, x22
+    37004930:	eb15003f 	cmp	x1, x21
+    37004934:	54000108 	b.hi	37004954 <prvTimerTask+0x2b4>  // b.pmore
+    37004938:	aa1603e2 	mov	x2, x22
+    3700493c:	aa1703e0 	mov	x0, x23
+    37004940:	d2800004 	mov	x4, #0x0                   	// #0
+    37004944:	d2800003 	mov	x3, #0x0                   	// #0
+    37004948:	d2800001 	mov	x1, #0x0                   	// #0
+    3700494c:	97fffef9 	bl	37004530 <xTimerGenericCommand>
+    37004950:	17ffff75 	b	37004724 <prvTimerTask+0x84>
+    37004954:	f9403260 	ldr	x0, [x19, #96]
+    37004958:	aa1803e1 	mov	x1, x24
+    3700495c:	97fff5d1 	bl	370020a0 <vListInsert>
+    37004960:	17ffff71 	b	37004724 <prvTimerTask+0x84>
+    37004964:	d503201f 	nop
+    37004968:	d503201f 	nop
+    3700496c:	d503201f 	nop
+
+0000000037004970 <xTimerGetTimerDaemonTaskHandle>:
+    37004970:	d0000000 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37004974:	f9422c00 	ldr	x0, [x0, #1112]
+    37004978:	d65f03c0 	ret
+    3700497c:	d503201f 	nop
+
+0000000037004980 <xTimerGetPeriod>:
+    37004980:	f9401800 	ldr	x0, [x0, #48]
+    37004984:	d65f03c0 	ret
+    37004988:	d503201f 	nop
+    3700498c:	d503201f 	nop
+
+0000000037004990 <xTimerGetExpiryTime>:
+    37004990:	f9400400 	ldr	x0, [x0, #8]
+    37004994:	d65f03c0 	ret
+    37004998:	d503201f 	nop
+    3700499c:	d503201f 	nop
+
+00000000370049a0 <pcTimerGetName>:
+    370049a0:	f9400000 	ldr	x0, [x0]
+    370049a4:	d65f03c0 	ret
+    370049a8:	d503201f 	nop
+    370049ac:	d503201f 	nop
+
+00000000370049b0 <xTimerIsTimerActive>:
+    370049b0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370049b4:	910003fd 	mov	x29, sp
+    370049b8:	f9000bf3 	str	x19, [sp, #16]
+    370049bc:	aa0003f3 	mov	x19, x0
+    370049c0:	97fff3ac 	bl	37001870 <vPortEnterCritical>
+    370049c4:	f9401660 	ldr	x0, [x19, #40]
+    370049c8:	f100001f 	cmp	x0, #0x0
+    370049cc:	9a9f07f3 	cset	x19, ne	// ne = any
+    370049d0:	97fff3b4 	bl	370018a0 <vPortExitCritical>
+    370049d4:	aa1303e0 	mov	x0, x19
+    370049d8:	f9400bf3 	ldr	x19, [sp, #16]
+    370049dc:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    370049e0:	d65f03c0 	ret
+    370049e4:	d503201f 	nop
+    370049e8:	d503201f 	nop
+    370049ec:	d503201f 	nop
+
+00000000370049f0 <pvTimerGetTimerID>:
+    370049f0:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    370049f4:	910003fd 	mov	x29, sp
+    370049f8:	f9000bf3 	str	x19, [sp, #16]
+    370049fc:	aa0003f3 	mov	x19, x0
+    37004a00:	97fff39c 	bl	37001870 <vPortEnterCritical>
+    37004a04:	f9402273 	ldr	x19, [x19, #64]
+    37004a08:	97fff3a6 	bl	370018a0 <vPortExitCritical>
+    37004a0c:	aa1303e0 	mov	x0, x19
+    37004a10:	f9400bf3 	ldr	x19, [sp, #16]
+    37004a14:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37004a18:	d65f03c0 	ret
+    37004a1c:	d503201f 	nop
+
+0000000037004a20 <vTimerSetTimerID>:
+    37004a20:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37004a24:	910003fd 	mov	x29, sp
+    37004a28:	a90153f3 	stp	x19, x20, [sp, #16]
+    37004a2c:	aa0003f3 	mov	x19, x0
+    37004a30:	aa0103f4 	mov	x20, x1
+    37004a34:	97fff38f 	bl	37001870 <vPortEnterCritical>
+    37004a38:	f9002274 	str	x20, [x19, #64]
+    37004a3c:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004a40:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37004a44:	17fff397 	b	370018a0 <vPortExitCritical>
+	...
+
+0000000037004a50 <pvPortMalloc>:
+    37004a50:	a9be7bfd 	stp	x29, x30, [sp, #-32]!
+    37004a54:	f2400c01 	ands	x1, x0, #0xf
+    37004a58:	910003fd 	mov	x29, sp
+    37004a5c:	a90153f3 	stp	x19, x20, [sp, #16]
+    37004a60:	aa0003f3 	mov	x19, x0
+    37004a64:	927cec00 	and	x0, x0, #0xfffffffffffffff0
+    37004a68:	91004000 	add	x0, x0, #0x10
+    37004a6c:	9a931013 	csel	x19, x0, x19, ne	// ne = any
+    37004a70:	97fff698 	bl	370024d0 <vTaskSuspendAll>
+    37004a74:	d0000001 	adrp	x1, 37006000 <g_vector_table+0x60>
+    37004a78:	f9423820 	ldr	x0, [x1, #1136]
+    37004a7c:	b4000240 	cbz	x0, 37004ac4 <pvPortMalloc+0x74>
+    37004a80:	9111c022 	add	x2, x1, #0x470
+    37004a84:	d29dfde3 	mov	x3, #0xefef                	// #61423
+    37004a88:	f2a00023 	movk	x3, #0x1, lsl #16
+    37004a8c:	d2800014 	mov	x20, #0x0                   	// #0
+    37004a90:	f9400440 	ldr	x0, [x2, #8]
+    37004a94:	8b130013 	add	x19, x0, x19
+    37004a98:	eb13001f 	cmp	x0, x19
+    37004a9c:	fa433262 	ccmp	x19, x3, #0x2, cc	// cc = lo, ul, last
+    37004aa0:	54000088 	b.hi	37004ab0 <pvPortMalloc+0x60>  // b.pmore
+    37004aa4:	f9423834 	ldr	x20, [x1, #1136]
+    37004aa8:	f9000453 	str	x19, [x2, #8]
+    37004aac:	8b000294 	add	x20, x20, x0
+    37004ab0:	97fff730 	bl	37002770 <xTaskResumeAll>
+    37004ab4:	aa1403e0 	mov	x0, x20
+    37004ab8:	a94153f3 	ldp	x19, x20, [sp, #16]
+    37004abc:	a8c27bfd 	ldp	x29, x30, [sp], #32
+    37004ac0:	d65f03c0 	ret
+    37004ac4:	d0000000 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37004ac8:	91124000 	add	x0, x0, #0x490
+    37004acc:	f9023820 	str	x0, [x1, #1136]
+    37004ad0:	17ffffec 	b	37004a80 <pvPortMalloc+0x30>
+    37004ad4:	d503201f 	nop
+    37004ad8:	d503201f 	nop
+    37004adc:	d503201f 	nop
+
+0000000037004ae0 <vPortFree>:
+    37004ae0:	d65f03c0 	ret
+    37004ae4:	d503201f 	nop
+    37004ae8:	d503201f 	nop
+    37004aec:	d503201f 	nop
+
+0000000037004af0 <vPortInitialiseBlocks>:
+    37004af0:	d0000000 	adrp	x0, 37006000 <g_vector_table+0x60>
+    37004af4:	f9023c1f 	str	xzr, [x0, #1144]
+    37004af8:	d65f03c0 	ret
+    37004afc:	d503201f 	nop
+
+0000000037004b00 <xPortGetFreeHeapSize>:
+    37004b00:	d0000001 	adrp	x1, 37006000 <g_vector_table+0x60>
+    37004b04:	d29dfe02 	mov	x2, #0xeff0                	// #61424
+    37004b08:	f2a00022 	movk	x2, #0x1, lsl #16
+    37004b0c:	f9423c20 	ldr	x0, [x1, #1144]
+    37004b10:	cb000040 	sub	x0, x2, x0
+    37004b14:	d65f03c0 	ret

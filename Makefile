@@ -1,5 +1,5 @@
-CROSS ?= aarch64-none-elf
-CFLAGS =  -mcpu=cortex-a53 -fpic -ffreestanding -std=gnu99 -O2 -Wall -Wextra -I$(INCLUDEPATH1) -I$(INCLUDEPATH2) -I$(INCLUDEPATH3)
+CROSS ?= aarch64-linux-gnu
+CFLAGS =  -mcpu=cortex-a53 -ffreestanding -std=gnu99 -O2 -Wall -Wextra -I$(INCLUDEPATH1) -I$(INCLUDEPATH2) -I$(INCLUDEPATH3)
 ASMFLAGS = -mcpu=cortex-a53
 
 BUILDPATH = build
@@ -24,8 +24,10 @@ OBJS +=build/timers.o
 OBJS +=build/heap_1.o
 
 kernel8.elf : raspberrypi3.ld $(OBJS)
-	$(CROSS)-gcc -Wl,--build-id=none -std=gnu11 -T raspberrypi3.ld -o $@ -ffreestanding -O2 -nostdlib $(OBJS)
-	$(CROSS)-objdump -D kernel8.elf > kernel8.list
+	$(CROSS)-gcc -Wl,--build-id=none -std=gnu11 -T raspberrypi3.ld -o $@ \
+	    -ffreestanding -O2 -nostdlib -no-pie \
+	    -Wl,--no-warn-rwx-segments $(OBJS)
+	-$(CROSS)-objdump -d kernel8.elf > kernel8.list 2>/dev/null || true
 
 build/%.o : Demo/%.S $(BUILDPATH)
 	$(CROSS)-as $(ASMFLAGS) -c -o $@ $<
